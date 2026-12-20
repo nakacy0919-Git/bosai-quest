@@ -1,0 +1,1 @@
+{"name":"bosai-quest","version":"0.1.0","private":true,"type":"module","scripts":{"test":"node --test test/*.test.js","dev":"node src/local.js","cf:dev":"wrangler dev","deploy":"wrangler deploy"},"devDependencies":{"wrangler":"^4.0.0","faye-websocket":"^0.11.4"}}
