@@ -10,6 +10,20 @@
 - QRカメラ機能は BarcodeDetector / HTTPS 対応環境のみ。iOS等では6文字コードを利用。画像は生成された教育用イメージ。
 - 効果音は初期OFF。実際の警報音は使いません。
 
+## GitHub Pages
+公開先: https://nakacy0919-git.github.io/bosai-quest/
+
+Settings → Pages → Deploy from a branch → main / (root)。
+ルートの index.html から public/ のアプリを起動します。ビルド不要。
+1台リハーサルは静的サイトだけで利用でき、同じタブの再読み込みでも状態を復元します。
+
+オンライン開催には Cloudflare Worker のデプロイが別途必要です。
+発行された HTTPS オリジン（例: https://bosai-quest.example.workers.dev）を
+ホストのルーム作成画面の「通信サーバー」に入力してください。
+招待リンクにはサーバー・ルーム・チーム人数が含まれます。
+固定の接続先を運用する場合は public/transport.js の DEFAULT_ROOM_ORIGIN を設定してください。
+GitHub Pages だけでは端末間の同期は行えません。
+
 ## ローカル試験
 Node.js 22+:
 ```sh

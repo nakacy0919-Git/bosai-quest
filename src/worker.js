@@ -15,4 +15,4 @@ export class QuestRoom extends DurableObject {
  }
  async alarm(){for(const ws of this.ctx.getWebSockets())try{ws.close(1000,'Room expired')}catch{};await this.ctx.storage.deleteAll()}
 }
-export default {async fetch(request,env){const url=new URL(request.url);const match=url.pathname.match(/^\/api\/room\/([A-Z2-9]{6,12})$/);if(match){if(request.headers.get('Origin')&&request.headers.get('Origin')!==url.origin)return new Response('Forbidden',{status:403});return env.ROOMS.get(env.ROOMS.idFromName(match[1])).fetch(request)}if(url.pathname.startsWith('/api/'))return new Response('Not found',{status:404});return env.ASSETS.fetch(request)}};
+export default {async fetch(request,env){const url=new URL(request.url);const match=url.pathname.match(/^\/api\/room\/([A-Z2-9]{6,12})$/);if(match){if(request.headers.get('Origin')&&![url.origin,'https://nakacy0919-git.github.io'].includes(request.headers.get('Origin')))return new Response('Forbidden',{status:403});return env.ROOMS.get(env.ROOMS.idFromName(match[1])).fetch(request)}if(url.pathname.startsWith('/api/'))return new Response('Not found',{status:404});return env.ASSETS.fetch(request)}};
