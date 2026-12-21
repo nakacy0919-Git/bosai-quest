@@ -1,4 +1,4 @@
-import {STAGES,scenario} from './data.js';
+import {STAGES,scenario} from './data.js?v=20261222c';
 export const teamName=n=>String.fromCharCode(65+n);
 export const token=()=>crypto.randomUUID().replaceAll('-','');
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';

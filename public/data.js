@@ -1,4 +1,4 @@
-import {BANK} from "./scenarios.js";
+import {BANK} from "./scenarios.js?v=20261222c";
 export const STAGES=[
 {name:"発災・安全確保",en:"EARTHQUAKE",time:"00:00",end:"01:00",minutes:8,scene:0,brief:"揺れが収まった架空の状況。住民の声を聞き、正確な情報を届けよう。"},
 {name:"避難・情報共有",en:"EVACUATION",time:"01:00",end:"06:00",minutes:10,scene:1,brief:"地図・施設・住民の希望を照合し、確認済みの案内をつなごう。"},

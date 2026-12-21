@@ -1,5 +1,5 @@
-import {STAGES,ROLES,TEAM_COLORS,SOURCES,scenario} from './data.js';
-import {makeRoom,apply,view,teamName,token,shortCode,actorFor} from './engine.js';
+import {STAGES,ROLES,TEAM_COLORS,SOURCES,scenario} from './data.js?v=20261222c';
+import {makeRoom,apply,view,teamName,token,shortCode,actorFor} from './engine.js?v=20261222c';
 import {qrSvg} from './qr.js';
 import {DEFAULT_ROOM_ORIGIN,isPages,normalizeOrigin,roomSocket,inviteURL} from './transport.js';
 const app=document.querySelector('#app'),dialog=document.querySelector('#modal');
