@@ -7,7 +7,7 @@ try {
  const h=await client(),ht=tok();send(h,{type:'create',token:ht,teams:2,size:3});await wait(()=>h.state);
  const players=[];for(let i=0;i<6;i++){const c=await client(),t=tok();players.push({c,t});send(c,{type:'join',seat:i,team:Math.floor(i/3),size:3,name:'P'+i,token:t});await wait(()=>c.state)}
  await wait(()=>h.state.players.length===6);send(h,{type:'start'});await wait(()=>players.every(p=>p.c.state.status==='running'));
- const problem=players[0].c.state.cards[0],source=players[4].c,card=source.state.cards[0];assert.equal(card.mission,0);assert(!card.code);
+ const problem=players[0].c.state.cards[0],source=players[4].c,card=source.state.cards[0];assert.equal(card.mission,undefined);assert(!card.code);
  send(source,{type:'offer',card:card.id});await wait(()=>source.state.cards[0].code);send(players[0].c,{type:'connect',problem:problem.id,code:source.state.cards[0].code});await wait(()=>h.state.missions[0][0].connected===1);await wait(()=>players.every(p=>p.c.state.missions[0][0].connected===1));assert.equal(h.state.cards.length,18);
  const re=await client();send(re,{type:'resume',token:players[0].t});await wait(()=>re.state);assert.equal(re.state.missions[0][0].connected,1);
  console.log('PASS: host + 6 independent WebSocket clients, private card views, offer/connect, broadcast, resume');
