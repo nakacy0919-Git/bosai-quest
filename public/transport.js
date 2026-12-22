@@ -1,7 +1,8 @@
 // GitHub Pages is static. Point this at the deployed Cloudflare Worker origin
 // (no path, token, or query). The same-origin Worker/local dev needs no override.
-export const DEFAULT_ROOM_ORIGIN = '';
+export const DEFAULT_ROOM_ORIGIN = 'https://bosai-quest.nakacymade.workers.dev';
 export function isPages(location){return /\.github\.io$/i.test(location.hostname)}
+export function defaultRoomOrigin(location){return isPages(location)?DEFAULT_ROOM_ORIGIN:location.origin}
 export function normalizeOrigin(value, location){
  if(!value)return isPages(location)?'':location.origin;
  const u=new URL(value);

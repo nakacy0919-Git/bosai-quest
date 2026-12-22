@@ -1,12 +1,12 @@
 import {STAGES,ROLES,TEAM_COLORS,SOURCES,scenario} from './data.js?v=20261222d';
 import {makeRoom,apply,view,teamName,token,shortCode,actorFor} from './engine.js?v=20261222d';
 import {qrSvg} from './qr.js';
-import {DEFAULT_ROOM_ORIGIN,isPages,normalizeOrigin,roomSocket,inviteURL} from './transport.js';
+import {defaultRoomOrigin,isPages,normalizeOrigin,roomSocket,inviteURL} from './transport.js?v=20261222e';
 const app=document.querySelector('#app'),dialog=document.querySelector('#modal');
 const E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let launchMode='online',page='home',tab='overview',state=null,local=null,rehearsal=false,seat=0,stageFilter=0,search='',socket=null,session=null,connected=false,reconnect=null,sound=false,project=false,lastSolved=0,lastConnections=0,toastTimer,stream,scanTimer;
 const params=new URLSearchParams(location.search);let config={teams:5,size:5,pack:0,waves:1};let joinCode=params.get('room')||'';
-let roomOrigin=DEFAULT_ROOM_ORIGIN;try{roomOrigin=params.get('server')||localStorage.getItem('bq-server')||DEFAULT_ROOM_ORIGIN}catch{}
+let roomOrigin=defaultRoomOrigin(location);try{roomOrigin=params.get('server')||localStorage.getItem('bq-server')||roomOrigin}catch{}
 const onlineInput=()=>'<label>通信サーバー（オンライン開催用）<input id="roomServer" value="'+E(roomOrigin)+'" placeholder="https://…workers.dev" inputmode="url" autocomplete="off"></label>'+ (isPages(location)&&!roomOrigin?'<div class="banner">GitHub Pagesでは1台リハーサルを利用できます。オンライン開催にはCloudflare通信サーバーが必要です。</div>':'<small>この接続先にルーム情報・ニックネームを送信します。</small>');
 function readOrigin(){const o=normalizeOrigin(document.querySelector('#roomServer')?.value.trim()||roomOrigin,location);if(!o)throw Error('通信サーバーが未設定です。1台リハーサルをご利用ください。');roomOrigin=o;try{localStorage.setItem('bq-server',o)}catch{}return o}
 const act=(name,label,cls='',data='')=>'<button class="'+cls+'" data-act="'+name+'" '+data+'>'+label+'</button>';

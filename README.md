@@ -17,9 +17,9 @@ Settings → Pages → Deploy from a branch → main / (root)。
 ルートの index.html から public/ のアプリを起動します。ビルド不要。
 1台リハーサルは静的サイトだけで利用でき、同じタブの再読み込みでも状態を復元します。
 
-オンライン開催には Cloudflare Worker のデプロイが別途必要です。
-発行された HTTPS オリジン（例: https://bosai-quest.example.workers.dev）を
-開催設定の「通信設定」または設定メニューの通信サーバーに入力してください。
+オンライン開催の本番通信先: https://bosai-quest.nakacymade.workers.dev
+GitHub Pagesでは自動設定されます。通常は通信先の手入力は不要です。
+開催設定の「通信設定」または設定メニューから変更できます。
 招待リンクにはサーバー・ルーム・チーム人数が含まれます。
 固定の接続先を運用する場合は public/transport.js の DEFAULT_ROOM_ORIGIN を設定してください。
 GitHub Pages だけでは端末間の同期は行えません。
@@ -47,7 +47,8 @@ Wranglerの設定は静的アセットとSQLite Durable Objectsを使用。WebSo
 オリジナル架空シナリオ、30ミッション・5種類の役割（6人の場合は追加情報担当）。
 気象庁、防災情報、CLAIR等の公的資料を教材設計の参考にしています。
 実際の緊急時の判断用ではなく、公開授業前に防災専門家の確認を推奨します。ゲーム内の72時間は架空の時間軸です。
-未確認：Cloudflare本番、実機カメラ読み取り、実際の授業時間、完全英語UI。
+2026-12-22: Cloudflare本番で25人・30人＋ホストのWebSocket参加・連結・再接続テスト成功（test/live-scale.js）。
+未確認：実機カメラ読み取り、実際の授業時間、完全英語UI。
 
 ### 教材・マッチング更新
 - 30の架空ケース。外国語の問題カードは参加者側で原文を表示し、ホスト教材一覧で日本語訳を確認可能。
