@@ -6,6 +6,22 @@ export const SHELTER_STAGES=[
  {name:'必要な物資を届けろ',en:'SHARE THE SUPPLIES',time:'発災後6時間',minutes:8,scene:3,brief:'確認した名簿をもとに、限られた物資を公平に配布する。'},
  {name:'誰も取り残さない避難所をつくれ',en:'BUILD A SHELTER',time:'発災後24〜72時間',minutes:7,scene:2,brief:'通路を確保し、住民の希望を聞いて生活場所と設備を配置する。'}
 ];
+// Story and event text describe fictional exercise conditions, not emergency instructions.
+export const STORY=[
+ {heading:'その朝、街が変わった。',text:'大きな揺れのあと、町内の住民が集まった。互いの名前も、何に困っているのかも、まだ分からない。',goal:'全員の安否と、協力できることを聞き取ろう。',guide:'相手の役割カードは直接見せず、言葉・絵・身振りで伝えてもらう。全員が助ける側にもなれることを意識させる。'},
+ {heading:'言葉が通じなくても、伝えられる。',text:'避難所には、異なる言語を使う住民が集まっている。案内を読めない人にも、必要な情報を届けたい。',goal:'文字に頼らない案内を描き、別の住民に意味を確認してもらおう。',guide:'絵の上手さを評価しない。相手が何を読み取ったか、分からなかった点を聞く。'},
+ {heading:'一人ひとりの事情を知る。',text:'受付が始まった。全員に同じ支援が必要とは限らない。見た目からは分からない希望もある。',goal:'架空の名簿を作成し、それぞれの本人確認を受けよう。',guide:'架空情報のみ扱う。本人の確認を取る意味、情報の共有範囲を話し合う。'},
+ {heading:'届いた物資は、限られている。',text:'倉庫には数種類の備蓄が届いた。でも、人数分すべてがそろっているわけではない。',goal:'必要なものを届け、不足時は支援窓口に相談しよう。',guide:'同じ物資を全員に配ることと、必要に応じて配ることの違いを問いかける。受領確認まで行う。'},
+ {heading:'ここが、みんなの生活の場になる。',text:'避難生活は続く。通路、生活場所、案内、相談先を考え、安心して過ごせる空間を一緒に作りたい。',goal:'配置を相談し、住民自身の合意を得て避難所を完成させよう。',guide:'住民の希望と他の人の事情を調整させる。マップは訓練用の簡略図で、実際の施設基準ではない。'}
+];
+export const INCIDENTS=[
+ {id:'aftershock',title:'余震が発生',icon:'≋',text:'訓練シナリオ：余震のあと、連絡が取れているか再確認することになった。',task:'全員の安否確認後、異なる2人が話し合いの確認を記録する。'},
+ {id:'outage',title:'掲示が見えない',icon:'ϟ',text:'訓練シナリオ：停電により、これまでとは異なる案内が必要になった。',task:'追加のピクトグラムを1枚作成し、別の住民が意味を確認する。'},
+ {id:'roster-review',title:'名簿の再確認依頼',icon:'▤',text:'訓練シナリオ：受付の混雑で、1人分の情報を再確認する必要が生じた。',task:'指定住民の名簿を本人が確認し、別の住民が照合する。'},
+ {id:'delivery-delay',title:'物資の到着が遅れる',icon:'▣',text:'訓練シナリオ：予定していた追加物資がすぐには届かない。',task:'不足した必要物資を支援窓口へ要請する。全員配布済みの場合は在庫の再確認を2人で行う。'},
+ {id:'arrival',title:'追加避難者から相談',icon:'⌂',text:'訓練シナリオ：新しい避難者が到着した。案内と受付が分かりにくいと相談があった。',task:'確認済みのピクトグラムを活用し、受付を入口側に配置して対応する。'}
+];
+export const incidentFor=(team,stage)=>team.incidents?.[stage];
 export const RESIDENTS=[
  {name:'サンギタ',age:'28',language:'ネパール語',family:'ひとり',health:'特になし',diet:'肉を避けたい',need:'保存食（食事条件対応）',skill:'ネパール語の案内',rule:'日本語は「はい・いいえ・どこ・ありがとう」のみ。指差し・絵を使える。',message:'मलाई मासु नभएको खाना चाहिन्छ। म नेपाली भाषामा मद्दत गर्न सक्छु।',zone:'共用'},
  {name:'佐藤',age:'76',language:'日本語',family:'ひとり',health:'休息が必要',diet:'特になし',need:'毛布',skill:'地域の地図を知っている',rule:'ゆっくり話し、他の住民に地域情報を共有する。',message:'休息できる場所と毛布が欲しい。町の道なら案内できる。',zone:'静養'},
@@ -25,17 +41,46 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 const own=(room,team,seat)=>Number.isInteger(seat)&&Math.floor(seat/room.size)===team;
 const member=(seat,size)=>RESIDENTS[seat%size];
 export function makeShelter(room){
- room.mode='shelter';room.pauseAt=null;room.extraSeconds=0;room.shelter=Array.from({length:room.teams},(_,team)=>({team,seen:{},picto:[{label:PICTOS[team%6],owner:team*room.size,strokes:null,verifiedBy:null},{label:PICTOS[(team+2)%6],owner:team*room.size+1,strokes:null,verifiedBy:null}],roster:{},stock:{...STOCK},allocations:[],requests:{},placements:{},facilities:{},agreements:{},event:null,eventResolved:false}));
+ room.mode='shelter';room.pauseAt=null;room.extraSeconds=0;room.shelter=Array.from({length:room.teams},(_,team)=>({team,seen:{},picto:[{label:PICTOS[team%6],owner:team*room.size,strokes:null,verifiedBy:null},{label:PICTOS[(team+2)%6],owner:team*room.size+1,strokes:null,verifiedBy:null}],roster:{},stock:{...STOCK},allocations:[],requests:{},placements:{},facilities:{},agreements:{},event:null,eventResolved:false,incidents:{}}));
  return room;
 }
 export function shelterProgress(room,t,s){
  const team=room.shelter[t],size=room.size;
  const n=[Object.keys(team.seen).length,team.picto.filter(p=>p.verifiedBy!==null).length,Object.values(team.roster).filter(r=>r.confirmed).length,Array.from({length:size},(_,i)=>i+t*size).filter(seat=>team.allocations.some(a=>a.seat===seat&&a.item===member(seat,size).need&&a.confirmed)).length,Object.keys(team.agreements).length+(Object.keys(team.facilities).length>=2?1:0)+(team.event&&team.eventResolved?1:0)];
- const required=[size,2,size,size,size+1+(team.event?1:0)][s];
- return {stage:s,mission:t,team:t,title:SHELTER_STAGES[s].name,connected:n[s],required,ready:n[s]===required,done:n[s]===required};
+ const incident=incidentFor(team,s),extra=incident&&s!==1?1:0,handled=extra&&incident.resolved?1:0;
+ const required=[size,team.picto.length,size,size,size+1+(team.event?1:0)][s]+extra;
+ const connected=n[s]+handled;
+ return {stage:s,mission:t,team:t,title:SHELTER_STAGES[s].name,connected,required,ready:connected===required,done:connected===required};
 }
 const record=(room,actor,text,kind='info')=>{room.log.unshift({text:'TEAM '+String.fromCharCode(65+actor.team)+'｜'+text,kind,at:Date.now()});room.log=room.log.slice(0,80)};
 const available=(team,item)=>team.stock[item]-team.allocations.filter(x=>x.item===item).length;
+function launchIncident(room){
+ const phase=room.stage,def=INCIDENTS[phase];
+ check(!room.shelter.some(t=>incidentFor(t,phase)),'このミッションの突発イベントは発生済みです');
+ for(const team of room.shelter){
+  team.incidents??={};
+  const e={id:def.id,stage:phase,resolved:false,confirmations:[],at:Date.now()};
+  if(phase===1){const label=PICTOS.find(x=>!team.picto.some(p=>p.label===x));e.index=team.picto.length;team.picto.push({label,owner:team.team*room.size+2,strokes:null,verifiedBy:null})}
+  if(phase===2){e.target=team.team*room.size+(team.team+1)%room.size;if(team.roster[e.target])team.roster[e.target].confirmed=false}
+  if(phase===3){const pending=Array.from({length:room.size},(_,i)=>team.team*room.size+i).filter(seat=>!team.allocations.some(a=>a.seat===seat&&a.item===member(seat,room.size).need));if(pending.length){e.item=member(pending[0],room.size).need;e.withheld=available(team,e.item);team.stock[e.item]-=e.withheld}}
+  team.incidents[phase]=e;
+  record(room,{team:team.team},'突発イベント：'+def.title,'event');
+ }
+}
+function resolveIncident(room,actor,team,phase,a){
+ const e=incidentFor(team,phase);
+ if(!e){check(phase===4&&team.event&&team.picto.some(p=>p.verifiedBy!==null)&&Object.hasOwn(team.facilities,'受付'),'案内と受付を確認してください');team.eventResolved=true;record(room,actor,'追加課題の対応を確認','solved');return}
+ check(!e.resolved,'対応済みです');
+ if(phase===0||(phase===3&&!e.item)){
+  check(a.confirmed===true,'チームで話し合って確認してください');
+  check(phase===0?Object.keys(team.seen).length===room.size:Array.from({length:room.size},(_,i)=>team.team*room.size+i).every(seat=>team.allocations.some(x=>x.seat===seat&&x.item===member(seat,room.size).need&&x.confirmed)),'先に基本ミッションを完了してください');
+  check(!e.confirmations.includes(actor.seat),'別の住民が確認してください');
+  e.confirmations.push(actor.seat);e.resolved=e.confirmations.length>=2;
+ }else if(phase===2){check(a.confirmed===true&&actor.seat!==e.target&&team.roster[e.target]?.confirmed,'指定住民の本人確認後、別の住民が照合してください');e.confirmations.push(actor.seat);e.resolved=true}
+ else if(phase===4){check(team.picto.some(p=>p.verifiedBy!==null)&&team.facilities['受付']===0,'案内を確認し、受付を入口側に配置してください');e.confirmations.push(actor.seat);e.resolved=true}
+ else throw Error('追加の描画または支援要請で対応してください');
+ if(e.resolved)record(room,actor,'突発イベントの対応を確認','solved');
+}
 export function shelterApply(room,actor,a){
  const host=()=>check(actor.host,'ホストのみ操作できます');
  const running=()=>check(room.status==='running','ゲームが進行中ではありません');
@@ -44,24 +89,24 @@ export function shelterApply(room,actor,a){
  else if(a.type==='finish'){host();check(room.status==='reflection','振り返りを開始してください');room.status='finished'}
  else if(a.type==='pause'){host();running();if(room.pauseAt===null)room.pauseAt=Date.now();else{room.stageAt+=Date.now()-room.pauseAt;room.pauseAt=null}}
  else if(a.type==='extend'){host();running();check(room.extraSeconds<600,'延長は最大10分です');room.extraSeconds+=60}
- else if(a.type==='event'){host();running();for(const team of room.shelter)if(!team.event){team.event='新しい避難者から相談：案内が分かりにくい。作成済みのピクトグラムと案内場所を見直そう。';team.eventResolved=false}}
+ else if(a.type==='event'){host();running();launchIncident(room)}
  else {
   running();check(!actor.host&&own(room,actor.team,actor.seat),'参加者として操作してください');const team=room.shelter[actor.team],seat=actor.seat;
   const stage=n=>check(room.stage>=n,'まだこのミッションは開始していません');
   const target=()=>check(own(room,actor.team,a.seat),'同じチームの席を選択してください');
   if(a.type==='s-seen'){stage(0);target();check(a.seat!==seat&&a.confirmed===true,'相手と会話して確認してください');if(!team.seen[a.seat]){team.seen[a.seat]={by:seat,method:['speech','gesture','drawing'].includes(a.method)?a.method:'speech'};room.connections.push({stage:0,from:actor.team,to:actor.team,fromSeat:seat,toSeat:a.seat,method:team.seen[a.seat].method});record(room,actor,'安否・協力の確認','connect')}}
   else if(a.type==='s-draw'){stage(1);const p=team.picto[a.index];check(p&&p.owner===seat,'担当のピクトグラムを描いてください');check(!p.verifiedBy&&p.verifiedBy!==0,'確認済みです');check(Array.isArray(a.strokes)&&a.strokes.length>0&&a.strokes.length<=25&&a.strokes.every(s=>Array.isArray(s)&&s.length>=2&&s.every(pt=>Array.isArray(pt)&&pt.length===2&&pt.every(v=>Number.isInteger(v)&&v>=0&&v<=100)))&&a.strokes.reduce((n,s)=>n+s.length,0)<=180,'描画データが不正です');p.strokes=a.strokes;record(room,actor,'ピクトグラムを送信')}
-  else if(a.type==='s-guess'){stage(1);const p=team.picto[a.index];check(p&&p.owner!==seat&&p.strokes&&p.verifiedBy===null,'別の住民が意味を確認してください');check(a.label===p.label,'意味が違います。作成者と相談してください');p.verifiedBy=seat;record(room,actor,'案内が伝わった！','solved')}
+  else if(a.type==='s-guess'){stage(1);const p=team.picto[a.index];check(p&&p.owner!==seat&&p.strokes&&p.verifiedBy===null,'別の住民が意味を確認してください');check(a.label===p.label,'意味が違います。作成者と相談してください');p.verifiedBy=seat;const e=incidentFor(team,1);if(e&&e.index===a.index){e.resolved=true;e.confirmations=[seat];record(room,actor,'停電時の追加案内が伝わった！','solved')}else record(room,actor,'案内が伝わった！','solved')}
   else if(a.type==='s-roster'){stage(2);target();check(seat!==a.seat&&team.seen[a.seat],'本人と会話し、安否を確認してください');check(!team.roster[a.seat]?.confirmed,'確認済みです');check(a.fields&&ROSTER_FIELDS.every(k=>RESIDENTS.some(p=>p[k]===a.fields[k])),'架空の選択肢から入力してください');team.roster[a.seat]={fields:Object.fromEntries(ROSTER_FIELDS.map(k=>[k,a.fields[k]])),by:seat,confirmed:false};record(room,actor,'聞き取りを登録')}
   else if(a.type==='s-confirm-roster'){stage(2);const r=team.roster[seat];check(r&&!r.confirmed,'確認待ちの名簿がありません');check(ROSTER_FIELDS.every(k=>r.fields[k]===member(seat,room.size)[k]),'役割カードと違う項目があります。聞き取り担当に修正を依頼してください');r.confirmed=true;record(room,actor,'名簿を本人確認','solved')}
   else if(a.type==='s-allocate'){stage(3);target();const r=team.roster[a.seat];check(r?.confirmed,'先に本人確認済みの名簿を作成してください');check(Object.hasOwn(team.stock,a.item)&&available(team,a.item)>0,'在庫が不足しています');check(!team.allocations.some(x=>x.seat===a.seat&&x.item===a.item),'同じ物資は配布済みです');team.allocations.push({seat:a.seat,item:a.item,by:seat,confirmed:false});record(room,actor,'物資を配布')}
   else if(a.type==='s-return'){stage(3);target();const i=team.allocations.findIndex(x=>x.seat===a.seat&&x.item===a.item&&!x.confirmed);check(i>=0,'再配分できません');team.allocations.splice(i,1)}
   else if(a.type==='s-receive'){stage(3);const x=team.allocations.find(x=>x.seat===seat&&x.item===a.item&&!x.confirmed);check(x&&x.item===member(seat,room.size).need,'本人の必要物資と一致しません。再配分を相談してください');x.confirmed=true;record(room,actor,'本人が物資を受領','solved')}
-  else if(a.type==='s-request'){stage(3);check(Object.hasOwn(team.stock,a.item)&&available(team,a.item)===0&&!team.requests[a.item],'不足している物資のみ支援要請できます');check(Object.entries(team.roster).some(([k,r])=>r.confirmed&&r.fields.need===a.item&&!team.allocations.some(x=>x.seat===Number(k)&&x.item===a.item)),'確認済みの未配布ニーズがありません');team.requests[a.item]=true;team.stock[a.item]+=2;record(room,actor,'外部支援窓口から物資を受領')}
+  else if(a.type==='s-request'){stage(3);const e=incidentFor(team,3),forEvent=e&&!e.resolved&&e.item===a.item;check(Object.hasOwn(team.stock,a.item)&&available(team,a.item)===0&&(!team.requests[a.item]||forEvent),'不足している物資のみ支援要請できます');check(Object.entries(team.roster).some(([k,r])=>r.confirmed&&r.fields.need===a.item&&!team.allocations.some(x=>x.seat===Number(k)&&x.item===a.item)),'確認済みの未配布ニーズがありません');team.requests[a.item]=true;team.stock[a.item]+=2;if(forEvent){e.resolved=true;e.confirmations=[seat]}record(room,actor,forEvent?'配送遅延：支援窓口から物資を受領':'外部支援窓口から物資を受領')}
   else if(a.type==='s-place'){stage(4);target();check(Number.isInteger(a.cell)&&ZONES[a.cell]&&ZONES[a.cell]!=='通路'&&ZONES[a.cell]!=='救護・相談','生活エリアを選択してください');check(team.roster[a.seat]?.confirmed,'名簿を本人確認してください');team.placements[a.seat]=a.cell;delete team.agreements[a.seat]}
   else if(a.type==='s-agree'){stage(4);const cell=team.placements[seat];check(Number.isInteger(cell),'生活場所を配置してください');const r=member(seat,room.size);check(r.zone==='共用'||ZONES[cell]===r.zone,'希望する生活場所と異なります。チームで相談してください');team.agreements[seat]=true;record(room,actor,'生活場所を本人確認','solved')}
   else if(a.type==='s-facility'){stage(4);check(FACILITIES.includes(a.facility)&&Number.isInteger(a.cell)&&ZONES[a.cell]&&ZONES[a.cell]!=='通路','通路以外に設備を配置してください');team.facilities[a.facility]=a.cell}
-  else if(a.type==='s-event'){stage(4);check(team.event&&team.picto.some(p=>p.verifiedBy!==null)&&Object.hasOwn(team.facilities,'受付'),'案内と受付を確認してください');team.eventResolved=true;record(room,actor,'追加課題の対応を確認','solved')}
+  else if(a.type==='s-event'){const phase=a.stage??4;check(Number.isInteger(phase)&&phase>=0&&phase<=4,'ミッションが不正です');stage(phase);resolveIncident(room,actor,team,phase,a)}
   else throw Error('未対応の操作');
  }
  room.revision++;return room;
@@ -69,5 +114,5 @@ export function shelterApply(room,actor,a){
 export function shelterView(room,actor){
  const host=!!actor.host;
  const teamView=t=>{const copy=clone(t);copy.picto=copy.picto.map(p=>({...p,label:host||p.owner===actor.seat||p.verifiedBy!==null?p.label:undefined}));return copy};
- return {version:2,mode:'shelter',id:room.id,teams:room.teams,size:room.size,stage:room.stage,status:room.status,revision:room.revision,startedAt:room.startedAt,stageAt:room.stageAt,pauseAt:room.pauseAt,extraSeconds:room.extraSeconds,players:Object.values(room.players).map(({token,...p})=>p),actor:host?{host:true}:{seat:actor.seat,team:actor.team,name:actor.name},resident:host?undefined:member(actor.seat,room.size),shelter:host?room.shelter.map(teamView):[teamView(room.shelter[actor.team])],missions:SHELTER_STAGES.map((_,s)=>room.shelter.map(t=>shelterProgress(room,t.team,s))),connections:room.connections,events:[],log:host?room.log:room.log.filter(l=>l.text.startsWith('TEAM '+String.fromCharCode(65+actor.team)+'｜')),cards:[]};
+ return {version:2,mode:'shelter',id:room.id,teams:room.teams,size:room.size,stage:room.stage,status:room.status,revision:room.revision,startedAt:room.startedAt,stageAt:room.stageAt,pauseAt:room.pauseAt,extraSeconds:room.extraSeconds,players:Object.values(room.players).map(({token,...p})=>p),actor:host?{host:true}:{seat:actor.seat,team:actor.team,name:actor.name},resident:host?undefined:member(actor.seat,room.size),shelter:host?room.shelter.map(teamView):[teamView(room.shelter[actor.team])],missions:SHELTER_STAGES.map((_,s)=>room.shelter.map(t=>shelterProgress(room,t.team,s))),connections:room.connections,events:INCIDENTS.map((d,i)=>({stage:i,id:d.id,title:d.title,teams:(host?room.shelter:[room.shelter[actor.team]]).filter(t=>incidentFor(t,i)).map(t=>({team:t.team,resolved:!!incidentFor(t,i).resolved}))})).filter(e=>e.teams.length),log:host?room.log:room.log.filter(l=>l.text.startsWith('TEAM '+String.fromCharCode(65+actor.team)+'｜')),cards:[]};
 }
