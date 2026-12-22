@@ -7,7 +7,7 @@ const host={host:true};
 const as=(r,s,a)=>apply(r,actorFor(r,'demo-seat-'+s),a);
 const make=(size=5)=>{const r=makeRoom({mode:'shelter',teams:2,size,rehearsal:true});apply(r,host,{type:'start'});return r};
 const all=(r,cb)=>{for(let s=0;s<r.size*r.teams;s++)cb(s,Math.floor(s/r.size)*r.size+(s%r.size+1)%r.size)};
-const seen=r=>all(r,(s,o)=>as(r,o,{type:'s-seen',seat:s,confirmed:true,method:'gesture',health:RESIDENTS[s%r.size].health,skill:RESIDENTS[s%r.size].skill}));
+const seen=r=>all(r,(s,o)=>as(r,o,{type:'s-seen',seat:s,confirmed:true,method:'gesture',need:RESIDENTS[s%r.size].need,code:r.shelter[Math.floor(s/r.size)].peerCodes[s%r.size],skill:RESIDENTS[s%r.size].skill}));
 const draw=r=>{for(const t of r.shelter)for(let i=0;i<t.picto.length;i++){const p=t.picto[i];as(r,p.owner,{type:'s-draw',index:i,strokes:[[[5,5],[90,90]]]});as(r,t.team*r.size+(i+1)%r.size,{type:'s-guess',index:i,label:p.label})}};
 const roster=r=>all(r,(s,o)=>{as(r,o,{type:'s-roster',seat:s,fields:RESIDENTS[s%r.size]});as(r,s,{type:'s-confirm-roster'})});
 const supply=r=>all(r,(s,o)=>{const t=r.shelter[Math.floor(s/r.size)],item=RESIDENTS[s%r.size].need;if(t.stock[item]===t.allocations.filter(a=>a.item===item).length)as(r,o,{type:'s-request',item});as(r,o,{type:'s-allocate',seat:s,item});as(r,s,{type:'s-receive',item})});

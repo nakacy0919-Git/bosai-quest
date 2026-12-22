@@ -5,7 +5,7 @@ import {RESIDENTS,ROSTER_FIELDS,ZONES,shelterProgress} from '../public/shelter.j
 const make=(size=5)=>makeRoom({mode:'shelter',teams:5,size,rehearsal:true});
 const host={host:true};
 const as=(r,s,a)=>apply(r,actorFor(r,'demo-seat-'+s),a);
-function confirmSeen(r){for(let i=0;i<r.size*r.teams;i++){const peer=Math.floor(i/r.size)*r.size+(i%r.size+1)%r.size;as(r,peer,{type:'s-seen',seat:i,confirmed:true,method:'gesture',health:RESIDENTS[i%r.size].health,skill:RESIDENTS[i%r.size].skill})}}
+function confirmSeen(r){for(let i=0;i<r.size*r.teams;i++){const peer=Math.floor(i/r.size)*r.size+(i%r.size+1)%r.size;as(r,peer,{type:'s-seen',seat:i,confirmed:true,method:'gesture',need:RESIDENTS[i%r.size].need,code:r.shelter[Math.floor(i/r.size)].peerCodes[i%r.size],skill:RESIDENTS[i%r.size].skill})}}
 test('all 5 stages complete for every class size; drawing, confirmed roster, limited stock and layout carry forward',()=>{
  for(const size of [3,4,5,6]){
   const r=make(size);apply(r,host,{type:'start'});confirmSeen(r);
@@ -26,9 +26,9 @@ test('player cannot view another team, guess own sign, impersonate roster owner 
 });
 
 test('mission one requires accurate peer interview, no self-confirmation or duplicate progress',()=>{
- const r=make(3);apply(r,host,{type:'start'});const p=RESIDENTS[0],a={type:'s-seen',seat:0,confirmed:true,method:'gesture',health:p.health,skill:p.skill};
- assert.throws(()=>as(r,0,a));assert.throws(()=>as(r,1,{...a,skill:'受付・記録'}));assert.throws(()=>as(r,1,{...a,health:undefined}));assert.throws(()=>as(r,1,{...a,method:''}));assert.equal(shelterProgress(r,0,0).connected,0);
+ const r=make(3);apply(r,host,{type:'start'});const p=RESIDENTS[0],a={type:'s-seen',seat:0,confirmed:true,method:'gesture',need:p.need,skill:p.skill,code:r.shelter[0].peerCodes[0]};
+ assert.throws(()=>as(r,0,a));assert.throws(()=>as(r,1,{...a,code:r.shelter[0].peerCodes[1]}));assert.throws(()=>as(r,1,{...a,code:r.shelter[1].peerCodes[0]}));assert.throws(()=>as(r,1,{...a,code:undefined}));assert.equal(view(r,actorFor(r,'demo-seat-0')).peerCode,a.code);assert.equal(view(r,actorFor(r,'demo-seat-1')).shelter[0].peerCodes,undefined);assert(!JSON.stringify(view(r,actorFor(r,'demo-seat-1'))).includes(a.code));assert.throws(()=>as(r,1,{...a,skill:'受付・記録'}));assert.throws(()=>as(r,1,{...a,need:undefined}));assert.throws(()=>as(r,1,{...a,method:''}));assert.equal(shelterProgress(r,0,0).connected,0);
  as(r,1,a);as(r,2,a);assert.equal(shelterProgress(r,0,0).connected,1);assert(!shelterProgress(r,0,0).done);
- for(let i=1;i<3;i++)as(r,0,{...a,seat:i,health:RESIDENTS[i].health,skill:RESIDENTS[i].skill});
+ for(let i=1;i<3;i++)as(r,0,{...a,seat:i,need:RESIDENTS[i].need,code:r.shelter[0].peerCodes[i],skill:RESIDENTS[i].skill});
  assert(shelterProgress(r,0,0).done);assert(!shelterProgress(r,1,0).done);
 });

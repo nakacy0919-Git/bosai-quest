@@ -23,3 +23,11 @@ test('QR encoder supports full URLs, multiple RS blocks, quiet zone and length b
  }
  assert.throws(()=>qrMatrix('x'.repeat(272)),/too long/);
 });
+
+test('bundled offline QR decoder reads resident card codes',async()=>{
+ const {readFileSync}=await import('node:fs');const {runInNewContext}=await import('node:vm');
+ const scope={self:{}};runInNewContext(readFileSync(new URL('../public/vendor/jsqr.min.js',import.meta.url),'utf8'),scope);
+ const {qrMatrix}=await import('../public/qr.js');const code='BQABCDEFGH',m=qrMatrix(code),scale=8,n=(m.length+8)*scale,pixels=new Uint8ClampedArray(n*n*4);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const r=Math.floor(y/scale)-4,c=Math.floor(x/scale)-4,v=m[r]?.[c]?0:255,k=(y*n+x)*4;pixels[k]=pixels[k+1]=pixels[k+2]=v;pixels[k+3]=255}
+ assert.equal(scope.self.jsQR(pixels,n,n,{inversionAttempts:'dontInvert'}).data,code);
+});

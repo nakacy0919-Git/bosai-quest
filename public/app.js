@@ -1,8 +1,8 @@
 import {installBoards} from './board.js?v=20261222j';
-import {renderShelter,shelterClick,storyMarkup,guideMarkup,eventPrompt} from './shelter-ui.js?v=20261222m';
-import {SHELTER_STAGES,RESIDENTS,ZONES,INCIDENTS,incidentFor,SCENARIO_MODES,residentAt,ZONE_CAPACITY} from './shelter.js?v=20261222m';
+import {renderShelter,shelterClick,storyMarkup,guideMarkup,eventPrompt} from './shelter-ui.js?v=20261222n';
+import {SHELTER_STAGES,RESIDENTS,ZONES,INCIDENTS,incidentFor,SCENARIO_MODES,residentAt,ZONE_CAPACITY} from './shelter.js?v=20261222n';
 import {STAGES,ROLES,TEAM_COLORS,SOURCES,scenario} from './data.js?v=20261222d';
-import {makeRoom,apply,view,teamName,token,shortCode,actorFor} from './engine.js?v=20261222m';
+import {makeRoom,apply,view,teamName,token,shortCode,actorFor} from './engine.js?v=20261222n';
 import {qrSvg} from './qr.js?v=20261222l';
 import {defaultRoomOrigin,isPages,normalizeOrigin,roomSocket,inviteURL,publicAppURL,publicInviteURL} from './transport.js?v=20261222l';
 const app=document.querySelector('#app'),dialog=document.querySelector('#modal');
@@ -75,7 +75,23 @@ function closeScanner(){clearInterval(scanTimer);if(stream){stream.getTracks().f
 dialog.addEventListener('close',closeScanner);
 let targetProblem=null;
 function connectionModal(card){targetProblem=card;openModal('<h2>カードを接続</h2><p>同じチームの人の説明を理解できましたか？ 自分の役割に合った伝え方でしたか？</p><label class="confirm-check"><input id="understood" type="checkbox">本人として理解できたことを確認した</label><label>接続コード<input id="connectCode" maxlength="6" placeholder="ABC234" autocomplete="off" autocapitalize="characters"></label>'+act('scan','カメラでQRを読む')+'<div id="camera"></div>'+act('confirmConnect','確認して接続','primary')+act('closeModal','戻る'))}
-async function scan(){if(!('BarcodeDetector'in window)){toast('この端末ではQR読み取り非対応です。接続コードを入力してください。',true);return}try{closeScanner();const detector=new BarcodeDetector({formats:['qr_code']});stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=document.createElement('video');v.autoplay=true;v.playsInline=true;v.srcObject=stream;document.querySelector('#camera').append(v);await v.play();scanTimer=setInterval(async()=>{try{const r=await detector.detect(v);if(r.length){document.querySelector('#connectCode').value=r[0].rawValue;closeScanner();v.remove();tone()}}catch{}},500)}catch{closeScanner();toast('カメラを利用できません。コード入力をお使いください。',true)}}
+async function scan(inputId='connectCode'){
+ const say=msg=>{if(inputId==='s-peer-code'&&dialog.querySelector('.peer-form-note'))dialog.querySelector('.peer-form-note').textContent=msg;toast(msg,true)};
+ try{
+  closeScanner();dialog.querySelector('#camera')?.replaceChildren();let detector=null,decoder=null;
+  if('BarcodeDetector' in window)try{detector=new BarcodeDetector({formats:['qr_code']})}catch{}
+  if(!detector){await import('./vendor/jsqr.min.js?v=1.4.0');decoder=globalThis.jsQR;if(!decoder)throw Error('QR decoder')}
+  if(!dialog.open||!document.getElementById(inputId))return;
+  const media=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+  if(!dialog.open||!document.getElementById(inputId)){media.getTracks().forEach(t=>t.stop());return}stream=media;
+  const v=document.createElement('video');v.autoplay=true;v.playsInline=true;v.muted=true;v.srcObject=stream;dialog.querySelector('#camera').append(v);await v.play();
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});let busy=false;
+  scanTimer=setInterval(async()=>{if(busy||!dialog.open||!v.videoWidth)return;busy=true;try{
+   let raw;if(detector){const codes=await detector.detect(v);raw=codes[0]?.rawValue}else{const scale=Math.min(1,640/v.videoWidth);canvas.width=Math.round(v.videoWidth*scale);canvas.height=Math.round(v.videoHeight*scale);ctx.drawImage(v,0,0,canvas.width,canvas.height);const frame=ctx.getImageData(0,0,canvas.width,canvas.height);raw=decoder(frame.data,frame.width,frame.height,{inversionAttempts:'dontInvert'})?.data}
+   if(raw&&document.getElementById(inputId)){const value=raw.trim().toUpperCase();if(inputId==='s-peer-code'&&!/^BQ[A-HJ-NP-Z2-9]{8}$/.test(value))return;document.getElementById(inputId).value=value;closeScanner();v.remove();tone();if(inputId==='s-peer-code')dialog.querySelector('.peer-form-note').textContent='QRを読み取りました。次に聞き取った情報を選びましょう。'}
+  }catch{}finally{busy=false}},350)
+ }catch{closeScanner();say('カメラを利用できません。接続コードの入力をお使いください。')}
+}
 function chooseConfig(){const d=Number(document.querySelector('#deck')?.value||0);config={teams:Number(document.querySelector('#teams')?.value||5),size:Number(document.querySelector('#size')?.value||5),pack:d===1?1:0,waves:d===2?2:1,mode:document.querySelector('#gameMode')?.value||'shelter',scenarioMode:document.querySelector('#scenarioMode')?.value||'varied'}}
 function createRehearsal(){shelterPreview=false;shelterPhase=null;seat=0;try{sessionStorage.removeItem('bq-session')}catch{}rehearsal=true;local=makeRoom({...config,rehearsal:true});page='host';tab='overview';stageFilter=0;lastSolved=0;lastConnections=0;syncLocal();toast('リハーサル：全員の参加を自動設定しました')}
 function demoShelter(){
@@ -84,7 +100,7 @@ function demoShelter(){
  const doAct=(s,a)=>{try{apply(local,actorFor(local,'demo-seat-'+s),a)}catch{}};
  for(const t of local.shelter){const base=t.team*local.size;
  for(let j=0;j<local.size;j++){const s=base+j,other=base+(j+1)%local.size,r=residentAt(local,s);
- if(!t.seen[s])doAct(other,{type:'s-seen',seat:s,method:'drawing',health:r.health,skill:r.skill,confirmed:true});
+ if(!t.seen[s])doAct(other,{type:'s-seen',seat:s,method:'drawing',need:r.need,skill:r.skill,code:t.peerCodes?.[s%local.size],confirmed:true});
  if(phase>=2&&!t.roster[s]?.confirmed){doAct(other,{type:'s-roster',seat:s,fields:r});doAct(s,{type:'s-confirm-roster'})}
  if(phase>=3&&!t.allocations.some(a=>a.seat===s&&a.item===r.need&&a.confirmed)){if(!t.allocations.some(a=>a.seat===s&&a.item===r.need)){if(t.stock[r.need]===t.allocations.filter(a=>a.item===r.need).length)doAct(other,{type:'s-request',item:r.need});doAct(other,{type:'s-allocate',seat:s,item:r.need})}doAct(s,{type:'s-receive',item:r.need})}
  if(phase>=4){doAct(other,{type:'s-place',seat:s,cell:ZONES.findIndex((z,i)=>z===r.zone&&(local.scenarioMode==='standard'||!local.scenarioMode||Object.entries(t.placements).filter(([k,v])=>Number(k)!==s&&v===i).length<ZONE_CAPACITY[i]))});doAct(s,{type:'s-agree'})}
@@ -129,6 +145,8 @@ document.addEventListener('click',async e=>{const sb=e.target.closest('[data-s-a
  else if(a==='confirmPlan'){const choice=document.querySelector('input[name="plan"]:checked')?.value;if(!choice||!document.querySelector('#planAgreement').checked){toast('話し合いと解決案を確認してください',true);return}send({type:'resolve',problem:targetProblem,choice,confirmed:true},rehearsal?seat:null);dialog.close()}
  else if(a==='connectCard')connectionModal(b.dataset.card)
  else if(a==='scan')await scan()
+ else if(a==='scanPeer')await scan('s-peer-code')
+ else if(a==='showPeerQR'){const code=state?.actor.host?state.shelter?.find(t=>t.team===Math.floor(seat/state.size))?.peerCodes?.[seat%state.size]:state?.peerCode;if(code)openModal('<section class="qr-dialog"><div class="modal-title"><h2>あなたの接続QR</h2>'+act('closeModal','閉じる','outline')+'</div><p>仲間にこのQRを読み取ってもらおう。</p><div class="qr-large">'+qrSvg(code,'あなたの接続QR')+'</div><strong class="qr-room">'+E(code)+'</strong><small>カメラで読み取れないときはコードを手入力してください。役割情報はQRに含まれません。</small></section>')}
  else if(a==='closeModal')dialog.close()
  else if(a==='confirmConnect'){const code=document.querySelector('#connectCode').value.trim();if(!code){toast('接続コードを入力してください',true);return}if(!document.querySelector('#understood').checked){toast('本人の理解を確認してください',true);return}send({type:'connect',problem:targetProblem,code,confirmed:true},rehearsal?seat:null);dialog.close()}
  else if(a==='copyCard')copy(b.dataset.code)
