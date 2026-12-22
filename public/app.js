@@ -1,6 +1,6 @@
 import {printCards} from './paper.js?v=20261222q';
 import {installBoards} from './board.js?v=20261222j';
-import {renderShelter,shelterClick,storyMarkup,guideMarkup,eventPrompt,supportCaseProgress,supportHistory,supportScannerMarkup,pictoSync,pictoError} from './shelter-ui.js?v=20261223a';
+import {renderShelter,shelterClick,storyMarkup,guideMarkup,eventPrompt,supportCaseProgress,supportHistory,supportScannerMarkup,pictoSync,pictoError} from './shelter-ui.js?v=20261223b';
 import {SHELTER_STAGES,RESIDENTS,ZONES,INCIDENTS,incidentFor,SCENARIO_MODES,residentAt,ZONE_CAPACITY} from './shelter.js?v=20261222p';
 import {STAGES,ROLES,TEAM_COLORS,SOURCES,scenario} from './data.js?v=20261222d';
 import {makeRoom,apply,view,teamName,token,shortCode,actorFor} from './engine.js?v=20261222p';

@@ -11,3 +11,9 @@ export function packStrokes(strokes){
 }
 function distanceToSegment(p,a,b){const x=b[0]-a[0],y=b[1]-a[1],t=x*x+y*y?Math.max(0,Math.min(1,((p[0]-a[0])*x+(p[1]-a[1])*y)/(x*x+y*y))):0;return Math.hypot(p[0]-a[0]-t*x,p[1]-a[1]-t*y)}
 export function eraseAt(strokes,p,r=5){return strokes.filter(s=>!s.some((q,i)=>distanceToSegment(p,q,s[Math.max(0,i-1)])<=r))}
+
+// Tagged receipt for a physical picture, transported in the existing stroke envelope.
+// A normal pen tap is encoded as two identical points, never three at both corners.
+// This is a readiness receipt, not a digital image. No upload or Worker migration.
+export function paperReceipt(){return [[[0,0],[0,0],[0,0]],[[100,100],[100,100],[100,100]]]}
+export function isPaperReceipt(strokes){return JSON.stringify(strokes)===JSON.stringify(paperReceipt())}
