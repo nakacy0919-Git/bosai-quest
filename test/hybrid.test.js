@@ -1,0 +1,25 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {makeRoom,actorFor,apply,view} from '../public/engine.js';
+import {handleMessage} from '../src/protocol.js';
+import {paperMarkup} from '../public/paper.js';
+for(const size of [3,4,5,6])test('paper hybrid '+size+' seats, team sync and reusable standard cards',async()=>{
+ const room=makeRoom({id:'ABCDEF',teams:2,size,mode:'shelter',hybrid:true});const other=makeRoom({id:'OTHERX',teams:2,size,mode:'shelter',hybrid:true});
+ const cards=t=>t.supportCards.map(x=>x.code);
+ assert.deepEqual(cards(room.shelter[0]),cards(other.shelter[0]));assert.equal(new Set(room.shelter.flatMap(cards)).size,room.shelter.flatMap(cards).length);
+ const messages=[];const io={id:room.id,load:async()=>room,save:async()=>{},attach:async()=>{},broadcast:async()=>{},send:m=>messages.push(m)};
+ const a={},b={},c={};const msg=(session,m)=>handleMessage(io,session,JSON.stringify(m));
+ await msg(a,{type:'team-join',team:0,token:room.teamKeys[0]});await msg(b,{type:'team-join',team:0,token:room.teamKeys[0]});await msg(c,{type:'team-join',team:1,token:room.teamKeys[1]});
+ assert.equal(Object.keys(room.players).length,size*2);assert.equal(a.token,b.token);assert.equal(messages.length,0);
+ apply(room,{host:true},{type:'start'});
+ const shared=actorFor(room,a.token);const teamView=view(room,shared);
+ assert.equal(teamView.shelter.length,1);assert.equal(teamView.teamKeys,undefined);assert.equal(teamView.shelter[0].supportCards.length,0);assert.equal(teamView.shelter[0].supportCases.length,size);
+ const case1=room.shelter[0].supportCases[0],needed=room.shelter[0].supportCards.filter(x=>x.target===case1.seat);
+ assert.throws(()=>apply(room,shared,{type:'s-link-support',asSeat:size,code:needed[0].code}));assert.throws(()=>apply(room,shared,{type:'next',asSeat:0}));
+ assert.throws(()=>apply(room,shared,{type:'s-link-support',asSeat:0,code:room.shelter[1].supportCards[0].code}));
+ await msg(a,{type:'s-link-support',asSeat:0,code:needed[0].code});assert.equal(case1.resolved,false);
+ assert.throws(()=>apply(room,shared,{type:'s-link-support',asSeat:0,code:needed[0].code}));
+ for(const item of needed.slice(1))await msg(b,{type:'s-link-support',asSeat:0,code:item.code});
+ assert.equal(case1.resolved,true);assert.equal(view(room,{host:true}).missions[0][0].connected,1);assert.equal(view(room,actorFor(room,b.token)).shelter[0].supportCases[0].resolved,true);
+ const html=paperMarkup(view(room,{host:true}),0);assert.equal((html.match(/class="paper-card /g)||[]).length,size+room.shelter[0].supportCards.length);assert.ok(html.includes(needed[0].code));assert.ok(!html.includes(room.teamKeys[0]));
+});

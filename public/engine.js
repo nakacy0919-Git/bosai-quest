@@ -1,14 +1,14 @@
-import {makeShelter,shelterApply,shelterView} from './shelter.js?v=20261222o';
+import {makeShelter,shelterApply,shelterView} from './shelter.js?v=20261222p';
 import {STAGES,scenario} from './data.js?v=20261222d';
 export const teamName=n=>String.fromCharCode(65+n);
 export const token=()=>crypto.randomUUID().replaceAll('-','');
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export function shortCode(n=6){const b=crypto.getRandomValues(new Uint8Array(n));return Array.from(b,x=>alphabet[x%alphabet.length]).join('')}
-export function makeRoom({id='REHEARSE',teams=5,size=5,hostToken=token(),rehearsal=false,pack=0,waves=1,mode='classic',scenarioMode='standard'}={}){
+export function makeRoom({id='REHEARSE',teams=5,size=5,hostToken=token(),rehearsal=false,pack=0,waves=1,mode='classic',scenarioMode='standard',hybrid=false}={}){
  if(!Number.isInteger(teams)||teams<2||teams>5||!Number.isInteger(size)||size<3||size>6)throw Error('人数設定が不正です');
  if(![0,1].includes(pack)||![1,2].includes(waves))throw Error('デッキ設定が不正です');if(waves===2)pack=0;
  const room={version:2,id,teams,size,pack,waves,plans:[],resolved:[],hostToken,stage:0,status:'lobby',players:{},cards:[],connections:[],log:[],revision:0,startedAt:null,stageAt:null,events:[],rehearsal};
- if(mode==='shelter'){makeShelter(room,scenarioMode);if(rehearsal)for(let i=0;i<teams*size;i++)addPlayer(room,{seat:i,name:'Player '+(i+1),playerToken:'demo-seat-'+i});return room}
+ if(mode==='shelter'){room.hybrid=hybrid===true;if(room.hybrid)room.teamKeys=Array.from({length:teams},()=>shortCode(12));makeShelter(room,scenarioMode);if(rehearsal)for(let i=0;i<teams*size;i++)addPlayer(room,{seat:i,name:'Player '+(i+1),playerToken:'demo-seat-'+i});return room}
  if(mode!=='classic')throw Error('ゲーム形式が不正です');
  for(let stage=0;stage<STAGES.length;stage++){
   const used=new Set();
@@ -37,7 +37,7 @@ export function addPlayer(room,{seat,name,playerToken=token()}){
  if(!old)room.players[seat]={seat,name:String(name||'Player '+(seat+1)).slice(0,24),token:playerToken,team:Math.floor(seat/room.size)};
  return room.players[seat];
 }
-export function actorFor(room,t){if(t===room.hostToken)return {host:true};const p=Object.values(room.players).find(p=>p.token===t);if(!p)throw Error('認証できません');return p}
+export function actorFor(room,t){if(t===room.hostToken)return {host:true};if(room.hybrid&&typeof t==='string'&&room.teamKeys.includes(t))return {shared:true,team:room.teamKeys.indexOf(t),seat:room.teamKeys.indexOf(t)*room.size};const p=Object.values(room.players).find(p=>p.token===t);if(!p)throw Error('認証できません');return p}
 export function missionState(room,stage,mission){
  const cards=room.cards.filter(c=>c.stage===stage&&c.mission===mission);
  return {stage,mission,team:mission%room.teams,title:scenario(stage,room.teams,mission,room.pack||0).title,ready:cards.filter(c=>c.role>0&&c.used).length===cards.length-1,done:room.resolved.includes(stage+':'+mission),connected:cards.filter(c=>c.role>0&&c.used).length,required:cards.length-1};
@@ -45,7 +45,7 @@ export function missionState(room,stage,mission){
 function log(room,text,kind='info'){room.log.unshift({text,kind,at:Date.now()});room.log=room.log.slice(0,80)}
 export function apply(room,actor,action){
  if(!action||typeof action.type!=='string')throw Error('操作が不正です');
- if(room.mode==='shelter')return shelterApply(room,actor,action);
+ if(room.mode==='shelter'){if(actor.shared){if(!action.type.startsWith('s-')||!Number.isInteger(action.asSeat)||Math.floor(action.asSeat/room.size)!==actor.team||!room.players[action.asSeat])throw Error('自分のチームの住民を選択してください');actor=room.players[action.asSeat]}return shelterApply(room,actor,action);}
  const active=()=>{if(room.status!=='running')throw Error('ゲームが進行中ではありません')};
  const host=()=>{if(!actor.host)throw Error('ホストのみ操作できます')};
  if(action.type==='start'){host();if(room.status!=='lobby')throw Error('開始済みです');if(Object.keys(room.players).length!==room.teams*room.size)throw Error('全席の参加を確認してください');room.status='running';room.startedAt=room.stageAt=Date.now();log(room,'訓練開始','event')}
