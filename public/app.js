@@ -1,4 +1,4 @@
-import {printCards} from './paper.js?v=20261222p';
+import {printCards} from './paper.js?v=20261222q';
 import {installBoards} from './board.js?v=20261222j';
 import {renderShelter,shelterClick,storyMarkup,guideMarkup,eventPrompt,supportCaseProgress,supportHistory,supportScannerMarkup} from './shelter-ui.js?v=20261222p';
 import {SHELTER_STAGES,RESIDENTS,ZONES,INCIDENTS,incidentFor,SCENARIO_MODES,residentAt,ZONE_CAPACITY} from './shelter.js?v=20261222p';
