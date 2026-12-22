@@ -20,3 +20,13 @@ export function inviteURL(href,room,origin,size,teams){
  const u=new URL(href);u.searchParams.set('room',room);u.searchParams.set('size',String(size));u.searchParams.set('teams',String(teams));
  if(origin&&origin!==u.origin)u.searchParams.set('server',origin);else u.searchParams.delete('server');return u.href;
 }
+
+
+// Strip unrelated query parameters and fragments. The home QR never includes a room
+// or credential; the invitation QR contains only the public room settings.
+export function publicAppURL(href){
+ const u=new URL(href);u.search='';u.hash='';return u.href;
+}
+export function publicInviteURL(href,room,origin,size,teams){
+ return inviteURL(publicAppURL(href),room,origin,size,teams);
+}
