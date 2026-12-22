@@ -1,5 +1,5 @@
 // Shared pointer/keyboard placement board. All writes use the existing authenticated protocol.
-import {ZONES,FACILITIES,STOCK} from './shelter.js?v=20261222g';
+import {ZONES,FACILITIES,STOCK} from './shelter.js?v=20261222h';
 export function boardAction(item,target){
  if(!item||!target)return null;
  if(item.kind==='resident'&&target.kind==='zone'&&Number.isInteger(item.seat)&&Number.isInteger(target.cell)&&ZONES[target.cell]&&!['通路','救護・相談'].includes(ZONES[target.cell]))return {type:'s-place',seat:item.seat,cell:target.cell};
