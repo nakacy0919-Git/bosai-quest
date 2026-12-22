@@ -16,7 +16,7 @@ test('varied and challenge modes remain solvable for all team sizes across 80 in
   for(const t of r.shelter){assert.equal(new Set(t.roles).size,size);assert(t.roles.every(i=>i>=0&&i<RESIDENTS.length))}
   const p=view(r,actorFor(r,'demo-seat-0'));assert.equal(p.resident.name,residentAt(r,0).name);assert.equal(p.shelter[0].roles,undefined);assert.equal(p.eventVariants,undefined);
   apply(r,host,{type:'start'});event(r);
-  for(const t of r.shelter){const ss=teamSeats(r,t);for(let i=0;i<size;i++)act(r,ss[(i+1)%size],{type:'s-seen',seat:ss[i],confirmed:true});for(let i=0;i<2;i++)act(r,ss[i],{type:'s-event',stage:0,confirmed:true})}next(r);event(r);
+  for(const t of r.shelter){const ss=teamSeats(r,t);for(let i=0;i<size;i++)act(r,ss[(i+1)%size],{type:'s-seen',seat:ss[i],confirmed:true,method:'gesture',health:residentAt(r,ss[i]).health,skill:residentAt(r,ss[i]).skill});for(let i=0;i<2;i++)act(r,ss[i],{type:'s-event',stage:0,confirmed:true})}next(r);event(r);
   for(const t of r.shelter)for(let i=0;i<t.picto.length;i++){const p=t.picto[i];act(r,p.owner,{type:'s-draw',index:i,strokes:[[[5,5],[90,90]]]});act(r,t.team*size+(i+1)%size,{type:'s-guess',index:i,label:p.label})}next(r);
   for(const t of r.shelter){const ss=teamSeats(r,t);for(let i=0;i<size;i++){act(r,ss[(i+1)%size],{type:'s-roster',seat:ss[i],fields:residentAt(r,ss[i])});act(r,ss[i],{type:'s-confirm-roster'})}}event(r);
   for(const t of r.shelter){const e=t.incidents[2];act(r,e.target,{type:'s-confirm-roster'});act(r,t.team*size+(e.target%size+1)%size,{type:'s-event',stage:2,confirmed:true})}next(r);event(r);

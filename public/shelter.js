@@ -1,6 +1,6 @@
 // Original fictional training scenario; no real participant medical data.
 export const SHELTER_STAGES=[
- {name:'町内の仲間を探せ',en:'FIND YOUR NEIGHBORS',time:'発災直後',minutes:5,scene:0,brief:'隣の住民と話し、全員の安否とできることを確認する。'},
+ {name:'町内の仲間を探せ',en:'FIND YOUR NEIGHBORS',time:'発災直後',minutes:5,scene:0,brief:'仲間に聞き取り、全員分の配慮と協力できることを照合する。'},
  {name:'ピクトグラムを作れ',en:'DRAW TO CONNECT',time:'発災後1時間',minutes:8,scene:4,brief:'言葉を使わずに案内を描き、別の住民に意味が伝わるか確かめる。'},
  {name:'住民の情報を集めろ',en:'KNOW YOUR COMMUNITY',time:'発災後3時間',minutes:7,scene:1,brief:'相手の話を聞いて架空の名簿に入力し、本人に確認してもらう。'},
  {name:'必要な物資を届けろ',en:'SHARE THE SUPPLIES',time:'発災後6時間',minutes:8,scene:3,brief:'確認した名簿をもとに、限られた物資を公平に配布する。'},
@@ -8,7 +8,7 @@ export const SHELTER_STAGES=[
 ];
 // Story and event text describe fictional exercise conditions, not emergency instructions.
 export const STORY=[
- {heading:'その朝、街が変わった。',text:'大きな揺れのあと、町内の住民が集まった。互いの名前も、何に困っているのかも、まだ分からない。',goal:'全員の安否と、協力できることを聞き取ろう。',guide:'相手の役割カードは直接見せず、言葉・絵・身振りで伝えてもらう。全員が助ける側にもなれることを意識させる。'},
+ {heading:'その朝、街が変わった。',text:'突然、地面が激しく揺れた。家屋は傷つき、道路にはがれきが散らばっている。集まった住民の中には、言葉が通じず困っている人もいる。まず、互いの状況を知ることから始めよう。',goal:'チーム全員について、別の仲間が必要な配慮と協力できることを聞き取り、正しく登録する。',guide:'自分のカードは見せず、言葉・絵・身振りで「健康・支援」と「提供できる技能」を伝える。別の住民が両方を正しく選ぶと1人分が達成。全員分が達成されればクリア。'},
  {heading:'言葉が通じなくても、伝えられる。',text:'避難所には、異なる言語を使う住民が集まっている。案内を読めない人にも、必要な情報を届けたい。',goal:'文字に頼らない案内を描き、別の住民に意味を確認してもらおう。',guide:'絵の上手さを評価しない。相手が何を読み取ったか、分からなかった点を聞く。'},
  {heading:'一人ひとりの事情を知る。',text:'受付が始まった。全員に同じ支援が必要とは限らない。見た目からは分からない希望もある。',goal:'架空の名簿を作成し、それぞれの本人確認を受けよう。',guide:'架空情報のみ扱う。本人の確認を取る意味、情報の共有範囲を話し合う。'},
  {heading:'届いた物資は、限られている。',text:'倉庫には数種類の備蓄が届いた。でも、人数分すべてがそろっているわけではない。',goal:'必要なものを届け、不足時は支援窓口に相談しよう。',guide:'同じ物資を全員に配ることと、必要に応じて配ることの違いを問いかける。受領確認まで行う。'},
@@ -115,7 +115,7 @@ export function shelterApply(room,actor,a){
   running();check(!actor.host&&own(room,actor.team,actor.seat),'参加者として操作してください');const team=room.shelter[actor.team],seat=actor.seat;
   const stage=n=>check(room.stage>=n,'まだこのミッションは開始していません');
   const target=()=>check(own(room,actor.team,a.seat),'同じチームの席を選択してください');
-  if(a.type==='s-seen'){stage(0);target();check(a.seat!==seat&&a.confirmed===true,'相手と会話して確認してください');if(!team.seen[a.seat]){team.seen[a.seat]={by:seat,method:['speech','gesture','drawing'].includes(a.method)?a.method:'speech'};room.connections.push({stage:0,from:actor.team,to:actor.team,fromSeat:seat,toSeat:a.seat,method:team.seen[a.seat].method});record(room,actor,'安否・協力の確認','connect')}}
+  if(a.type==='s-seen'){stage(0);target();check(a.seat!==seat&&a.confirmed===true,'相手と会話して確認してください');if(!team.seen[a.seat]){const p=member(a.seat,room);check(['speech','gesture','drawing'].includes(a.method),'伝え合った方法を選択してください');check(a.health===p.health&&a.skill===p.skill,'聞き取り内容が役割カードと一致しません。相手にもう一度確認してください');team.seen[a.seat]={by:seat,method:a.method};room.connections.push({stage:0,from:actor.team,to:actor.team,fromSeat:seat,toSeat:a.seat,method:team.seen[a.seat].method});record(room,actor,'安否・協力の確認','connect')}}
   else if(a.type==='s-draw'){stage(1);const p=team.picto[a.index];check(p&&p.owner===seat,'担当のピクトグラムを描いてください');check(!p.verifiedBy&&p.verifiedBy!==0,'確認済みです');check(Array.isArray(a.strokes)&&a.strokes.length>0&&a.strokes.length<=25&&a.strokes.every(s=>Array.isArray(s)&&s.length>=2&&s.every(pt=>Array.isArray(pt)&&pt.length===2&&pt.every(v=>Number.isInteger(v)&&v>=0&&v<=100)))&&a.strokes.reduce((n,s)=>n+s.length,0)<=180,'描画データが不正です');p.strokes=a.strokes;record(room,actor,'ピクトグラムを送信')}
   else if(a.type==='s-guess'){stage(1);const p=team.picto[a.index];check(p&&p.owner!==seat&&p.strokes&&p.verifiedBy===null,'別の住民が意味を確認してください');check(a.label===p.label,'意味が違います。作成者と相談してください');p.verifiedBy=seat;const e=incidentFor(team,1);if(e&&e.index===a.index){e.resolved=true;e.confirmations=[seat];record(room,actor,'停電時の追加案内が伝わった！','solved')}else record(room,actor,'案内が伝わった！','solved')}
   else if(a.type==='s-roster'){stage(2);target();check(seat!==a.seat&&team.seen[a.seat],'本人と会話し、安否を確認してください');check(!team.roster[a.seat]?.confirmed,'確認済みです');check(a.fields&&ROSTER_FIELDS.every(k=>RESIDENTS.some(p=>p[k]===a.fields[k])),'架空の選択肢から入力してください');team.roster[a.seat]={fields:Object.fromEntries(ROSTER_FIELDS.map(k=>[k,a.fields[k]])),by:seat,confirmed:false};record(room,actor,'聞き取りを登録')}

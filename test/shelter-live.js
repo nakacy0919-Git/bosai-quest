@@ -13,7 +13,7 @@ try {
  const ps=await Promise.all(Array.from({length:teams*size},async(_,seat)=>{const c=await client();c.token=token();send(c,{type:'join',token:c.token,seat,team:Math.floor(seat/size),size,name:'Training '+seat});await wait(()=>c.state,'join');return c}));
  await wait(()=>h.state.players.length===ps.length,'joined');send(h,{type:'start'});await wait(()=>ps.every(p=>p.state.status==='running'),'start');
  const round=async(n)=>{await wait(()=>h.state.missions[n].every(m=>m.done),'mission '+n);send(h,{type:'next'});await wait(()=>n===4?h.state.status==='reflection':ps.every(p=>p.state.stage===n+1),'next')};
- for(let i=0;i<ps.length;i++){assert.equal(ps[i].state.shelter.length,1);assert.equal(ps[i].state.actor.seat,i);send(ps[Math.floor(i/size)*size+(i%size+1)%size],{type:'s-seen',seat:i,confirmed:true,method:'gesture'})}await round(0);
+ for(let i=0;i<ps.length;i++){assert.equal(ps[i].state.shelter.length,1);assert.equal(ps[i].state.actor.seat,i);send(ps[Math.floor(i/size)*size+(i%size+1)%size],{type:'s-seen',seat:i,confirmed:true,method:'gesture',health:ps[i].state.resident.health,skill:ps[i].state.resident.skill})}await round(0);
  for(const t of h.state.shelter)for(let i=0;i<2;i++)send(ps[t.picto[i].owner],{type:'s-draw',index:i,strokes:[[[5,5],[90,90]]]});
  await wait(()=>h.state.shelter.every(t=>t.picto.every(p=>p.strokes)),'drawing');
  for(const t of h.state.shelter)for(let i=0;i<2;i++)send(ps[t.team*size+(i+1)%size],{type:'s-guess',index:i,label:t.picto[i].label});await round(1);
