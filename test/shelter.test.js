@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {makeRoom,apply,view,actorFor} from '../public/engine.js';
+import {RESIDENTS,ROSTER_FIELDS,ZONES,shelterProgress} from '../public/shelter.js';
+const make=(size=5)=>makeRoom({mode:'shelter',teams:5,size,rehearsal:true});
+const host={host:true};
+const as=(r,s,a)=>apply(r,actorFor(r,'demo-seat-'+s),a);
+function confirmSeen(r){for(let i=0;i<r.size*r.teams;i++){const peer=Math.floor(i/r.size)*r.size+(i%r.size+1)%r.size;as(r,peer,{type:'s-seen',seat:i,confirmed:true,method:'gesture'})}}
+test('all 5 stages complete for every class size; drawing, confirmed roster, limited stock and layout carry forward',()=>{
+ for(const size of [3,4,5,6]){
+  const r=make(size);apply(r,host,{type:'start'});confirmSeen(r);
+  apply(r,host,{type:'next'});
+  for(const t of r.shelter)for(let i=0;i<2;i++){const p=t.picto[i];as(r,p.owner,{type:'s-draw',index:i,strokes:[[[5,5],[90,90]]]});as(r,t.team*size+(i+1)%size,{type:'s-guess',index:i,label:p.label})}
+  apply(r,host,{type:'next'});
+  for(let i=0;i<r.size*r.teams;i++){const p=RESIDENTS[i%size],peer=Math.floor(i/size)*size+(i%size+1)%size;as(r,peer,{type:'s-roster',seat:i,fields:p});as(r,i,{type:'s-confirm-roster'})}
+  apply(r,host,{type:'next'});
+  for(let i=0;i<r.size*r.teams;i++){const t=r.shelter[Math.floor(i/size)],p=RESIDENTS[i%size];if(t.stock[p.need]===t.allocations.filter(a=>a.item===p.need).length)as(r,i,{type:'s-request',item:p.need});as(r,i,{type:'s-allocate',seat:i,item:p.need});as(r,i,{type:'s-receive',item:p.need})}
+  apply(r,host,{type:'next'});apply(r,host,{type:'event'});
+  for(let i=0;i<r.size*r.teams;i++){as(r,i,{type:'s-place',seat:i,cell:ZONES.indexOf(RESIDENTS[i%size].zone)});as(r,i,{type:'s-agree'})}
+  for(const t of r.shelter){as(r,t.team*size,{type:'s-facility',facility:'受付',cell:0});as(r,t.team*size,{type:'s-facility',facility:'救護・相談',cell:8});as(r,t.team*size,{type:'s-event'});assert.equal(shelterProgress(r,t.team,4).done,true)}
+  apply(r,host,{type:'next'});assert.equal(r.status,'reflection');assert(view(r,host).missions.flat().every(m=>m.done));assert(r.shelter[0].roster[0].confirmed);assert(r.shelter[0].picto[0].verifiedBy!==null)
+ }
+});
+test('player cannot view another team, guess own sign, impersonate roster owner or overdraw stock',()=>{
+ const r=make();apply(r,host,{type:'start'});assert.throws(()=>as(r,0,{type:'s-seen',seat:5,confirmed:true}));assert.throws(()=>as(r,0,{type:'s-seen',seat:0,confirmed:true}));assert.throws(()=>apply(r,host,{type:'next'}));confirmSeen(r);apply(r,host,{type:'next'});const p=r.shelter[0].picto[0];as(r,0,{type:'s-draw',index:0,strokes:[[[1,1],[2,2]]]});assert.throws(()=>as(r,0,{type:'s-guess',index:0,label:p.label}));const v=view(r,actorFor(r,'demo-seat-2'));assert.equal(v.shelter.length,1);assert.equal(v.shelter[0].picto[0].label,undefined);assert(!JSON.stringify(v).includes('demo-seat'));as(r,2,{type:'s-guess',index:0,label:p.label});apply(r,host,{type:'next',confirm:true});assert.throws(()=>as(r,0,{type:'s-roster',seat:0,fields:RESIDENTS[0]}));as(r,1,{type:'s-roster',seat:0,fields:{...RESIDENTS[0],need:'毛布'}});assert.throws(()=>as(r,0,{type:'s-confirm-roster'}));as(r,1,{type:'s-roster',seat:0,fields:RESIDENTS[0]});as(r,0,{type:'s-confirm-roster'});apply(r,host,{type:'next',confirm:true});assert.throws(()=>as(r,0,{type:'s-allocate',seat:1,item:'毛布'}));as(r,0,{type:'s-allocate',seat:0,item:RESIDENTS[0].need});assert.throws(()=>as(r,0,{type:'s-allocate',seat:0,item:RESIDENTS[0].need}));as(r,0,{type:'s-receive',item:RESIDENTS[0].need});apply(r,host,{type:'next',confirm:true});assert.throws(()=>as(r,0,{type:'s-place',seat:0,cell:2}));assert.throws(()=>as(r,0,{type:'s-facility',facility:'受付',cell:2}));assert.deepEqual(Object.keys(r.shelter[0].roster[0].fields),ROSTER_FIELDS);
+});
