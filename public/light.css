@@ -157,3 +157,19 @@ dialog{background:#fffdf6;color:#19352f;border:1px solid #bca368;box-shadow:0 18
 @keyframes bq-shine{to{transform:translateX(100%)}}
 @media(max-width:640px){.s-map{gap:3px;padding:5px}.s-zone{min-height:94px;padding:3px}.s-zone .zone-target{font-size:10px;padding:2px;flex-wrap:wrap}.zone-capacity{font-size:9px}.s-zone .placed-resident,.s-zone .placed-facility{font-size:10px}.s-map-shell{padding:6px}.s-stock-tile:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){.celebration-spark{animation:none;display:none}.s-meter>span,.s-stock-tile{transition:none}}
+/* Prioritize the playable map over ancillary previews, without hiding active objectives. */
+.s-participant aside .s-two{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.s-participant aside .s-sign{width:100%;max-width:84px}
+.s-board:has(.s-map) > .s-two{grid-template-columns:repeat(3,minmax(0,100px));gap:9px}
+.s-board:has(.s-map) > .s-two .s-sign{width:100%;max-width:100px}
+.s-participant:has(.s-map) .s-incident.resolved{padding:7px 10px;gap:3px}
+.s-participant:has(.s-map) .s-incident.resolved p,.s-participant:has(.s-map) .s-incident.resolved b,.s-participant:has(.s-map) .s-incident.resolved small{display:none}
+.s-participant:has(.s-map) .s-incident.resolved .s-eyebrow{display:none}
+.s-participant:has(.s-map) .s-incident.resolved h3{font-size:15px}
+@media(min-width:1100px){
+ .s-participant:has(.s-map){grid-template-columns:minmax(260px,.66fr) minmax(0,1.7fr)}
+ .s-participant:has(.s-map) .s-layout-body{grid-template-columns:minmax(0,2.05fr) minmax(0,1fr)}
+ .s-participant:has(.s-map) .s-layout-body .s-zone{min-height:84px}
+ .s-participant:has(.s-map) .s-resident{padding:13px}
+ .s-participant:has(.s-map) .s-map-top{padding-bottom:5px}
+}
