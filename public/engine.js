@@ -1,14 +1,14 @@
-import {makeShelter,shelterApply,shelterView} from './shelter.js?v=20261222i';
+import {makeShelter,shelterApply,shelterView} from './shelter.js?v=20261222j';
 import {STAGES,scenario} from './data.js?v=20261222d';
 export const teamName=n=>String.fromCharCode(65+n);
 export const token=()=>crypto.randomUUID().replaceAll('-','');
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export function shortCode(n=6){const b=crypto.getRandomValues(new Uint8Array(n));return Array.from(b,x=>alphabet[x%alphabet.length]).join('')}
-export function makeRoom({id='REHEARSE',teams=5,size=5,hostToken=token(),rehearsal=false,pack=0,waves=1,mode='classic'}={}){
+export function makeRoom({id='REHEARSE',teams=5,size=5,hostToken=token(),rehearsal=false,pack=0,waves=1,mode='classic',scenarioMode='standard'}={}){
  if(!Number.isInteger(teams)||teams<2||teams>5||!Number.isInteger(size)||size<3||size>6)throw Error('人数設定が不正です');
  if(![0,1].includes(pack)||![1,2].includes(waves))throw Error('デッキ設定が不正です');if(waves===2)pack=0;
  const room={version:2,id,teams,size,pack,waves,plans:[],resolved:[],hostToken,stage:0,status:'lobby',players:{},cards:[],connections:[],log:[],revision:0,startedAt:null,stageAt:null,events:[],rehearsal};
- if(mode==='shelter'){makeShelter(room);if(rehearsal)for(let i=0;i<teams*size;i++)addPlayer(room,{seat:i,name:'Player '+(i+1),playerToken:'demo-seat-'+i});return room}
+ if(mode==='shelter'){makeShelter(room,scenarioMode);if(rehearsal)for(let i=0;i<teams*size;i++)addPlayer(room,{seat:i,name:'Player '+(i+1),playerToken:'demo-seat-'+i});return room}
  if(mode!=='classic')throw Error('ゲーム形式が不正です');
  for(let stage=0;stage<STAGES.length;stage++){
   const used=new Set();
