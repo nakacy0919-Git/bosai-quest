@@ -1,4 +1,4 @@
-import {reviewRoom,reviewRoles,reviewView,reviewApply,demoMission,jumpTo,stageNames} from './review-model.js?v=20261223ux';
+import {reviewRoom,reviewRoles,reviewView,reviewApply,demoMission,jumpTo,stageNames} from './review-model.js?v=20261223m5';
 const $=id=>document.getElementById(id),origin=location.origin,frames=['host','a','b'].map(id=>({id,element:$(id),role:id==='host'?'host':null,ready:false,nonce:null}));
 let room=null,logs=[];const params=new URLSearchParams(location.search);const classicPack=params.get('pack')==='1'?1:0,classicWaves=params.get('waves')==='2'?2:1;
 function log(s){logs.unshift(new Date().toLocaleTimeString()+' '+s);logs=logs.slice(0,80);$('log').textContent=logs.join('\n')}

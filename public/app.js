@@ -1,10 +1,10 @@
 import {renderLobby} from './lobby-ui.js?v=20261223ux';
 import {printCards,printClassicCards} from './paper.js?v=20261223ux';
-import {installBoards} from './board.js?v=20261222j';
-import {renderShelter,shelterClick,storyMarkup,guideMarkup,eventPrompt,supportCaseProgress,supportHistory,supportScannerMarkup,pictoSync,pictoError} from './shelter-ui.js?v=20261223ux';
-import {SHELTER_STAGES,RESIDENTS,ZONES,INCIDENTS,incidentFor,SCENARIO_MODES,residentAt,ZONE_CAPACITY} from './shelter.js?v=20261223ux';
+import {installBoards} from './board.js?v=20261223m5';
+import {renderShelter,shelterClick,storyMarkup,guideMarkup,eventPrompt,supportCaseProgress,supportHistory,supportScannerMarkup,pictoSync,pictoError} from './shelter-ui.js?v=20261223m5';
+import {SHELTER_STAGES,RESIDENTS,ZONES,INCIDENTS,incidentFor,SCENARIO_MODES,residentAt,ZONE_CAPACITY,LAYOUT_FACILITY_RULES} from './shelter.js?v=20261223m5';
 import {STAGES,ROLES,TEAM_COLORS,SOURCES,scenario} from './data.js?v=20261222d';
-import {makeRoom,apply,view,teamName,token,roomCode,ROOM_CODE_PATTERN,actorFor,cleanName} from './engine.js?v=20261223ux';
+import {makeRoom,apply,view,teamName,token,roomCode,ROOM_CODE_PATTERN,actorFor,cleanName} from './engine.js?v=20261223m5';
 import {qrSvg} from './qr.js?v=20261222l';
 import {defaultRoomOrigin,isPages,normalizeOrigin,roomSocket,inviteURL,publicAppURL,publicInviteURL} from './transport.js?v=20261223ux';
 const app=document.querySelector('#app'),dialog=document.querySelector('#modal');
@@ -174,10 +174,10 @@ function demoShelter(){
  if(t.supportCases){for(const card of t.supportCards.filter(x=>x.target===s&&!x.used))doAct(s,{type:'s-link-support',code:card.code})}else if(!t.seen[s])doAct(other,{type:'s-seen',seat:s,method:'drawing',need:r.need,skill:r.skill,code:t.peerCodes?.[s%local.size],confirmed:true});
  if(phase>=2&&!t.roster[s]?.confirmed){doAct(other,{type:'s-roster',seat:s,fields:r});doAct(s,{type:'s-confirm-roster'})}
  if(phase>=3&&!t.allocations.some(a=>a.seat===s&&a.item===r.need&&a.confirmed)){if(!t.allocations.some(a=>a.seat===s&&a.item===r.need)){if(t.stock[r.need]===t.allocations.filter(a=>a.item===r.need).length)doAct(other,{type:'s-request',item:r.need});doAct(other,{type:'s-allocate',seat:s,item:r.need})}doAct(s,{type:'s-receive',item:r.need})}
- if(phase>=4){doAct(other,{type:'s-place',seat:s,cell:ZONES.findIndex((z,i)=>z===r.zone&&(local.scenarioMode==='standard'||!local.scenarioMode||Object.entries(t.placements).filter(([k,v])=>Number(k)!==s&&v===i).length<ZONE_CAPACITY[i]))});doAct(s,{type:'s-agree'})}
+ if(phase>=4){doAct(other,{type:'s-place',seat:s,cell:ZONES.findIndex((z,i)=>z===r.zone&&((!local.layoutVersion&&(local.scenarioMode==='standard'||!local.scenarioMode))||Object.entries(t.placements).filter(([k,v])=>Number(k)!==s&&v===i).length<ZONE_CAPACITY[i]))});doAct(s,{type:'s-agree'})}
  }
  if(phase>=1)for(let i=0;i<t.picto.length;i++){const p=t.picto[i];if(p.verifiedBy===null){doAct(p.owner,{type:'s-draw',index:i,strokes:[[[18,20],[82,20],[82,80],[18,80],[18,20]],[[34,50],[66,50]],[[50,34],[50,66]]]});doAct(base+(p.owner-base+1)%local.size,{type:'s-guess',index:i,label:p.label})}}
- if(phase>=4){doAct(base,{type:'s-facility',facility:'受付',cell:0});doAct(base,{type:'s-facility',facility:'救護・相談',cell:8});if(t.event)doAct(base,{type:'s-event'})}
+ if(phase>=4){for(const [facility,rule] of Object.entries(LAYOUT_FACILITY_RULES))doAct(base,{type:'s-facility',facility,cell:rule.cells[0]});if(t.event)doAct(base,{type:'s-event'})}
  for(let k=0;k<=phase;k++){const e=incidentFor(t,k);if(!e||e.resolved)continue;if(k===0||k===3&&!e.item){for(const s of Array.from({length:local.size},(_,i)=>base+i))if(!e.resolved&&!e.confirmations.includes(s))doAct(s,{type:'s-event',stage:k,confirmed:true})}else if(k===2)doAct(base+(e.target-base+1)%local.size,{type:'s-event',stage:k,confirmed:true});else if(k===4)doAct(base,{type:'s-event',stage:k,confirmed:true})}
  }syncLocal();toast('リハーサルのデモ操作が完了しました');
 }

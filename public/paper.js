@@ -1,4 +1,4 @@
-import {RESIDENTS, residentAt} from './shelter.js?v=20261223ux';
+import {RESIDENTS, residentAt} from './shelter.js?v=20261223m5';
 import {qrSvg} from './qr.js?v=20261222l';
 const E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const letter=n=>String.fromCharCode(65+n);

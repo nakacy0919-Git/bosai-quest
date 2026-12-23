@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {makeRoom,apply,view,actorFor} from '../public/engine.js';
-import {RESIDENTS,ZONES,incidentFor,shelterProgress,INCIDENTS} from '../public/shelter.js';
+import {RESIDENTS,ZONES,incidentFor,shelterProgress,INCIDENTS,LAYOUT_FACILITY_RULES} from '../public/shelter.js';
 import {renderShelter,storyMarkup,guideMarkup} from '../public/shelter-ui.js';
 const host={host:true};
 const as=(r,s,a)=>apply(r,actorFor(r,'demo-seat-'+s),a);
@@ -21,7 +21,7 @@ test('five optional incidents have genuine mission effects and remain solvable f
   event(r);assert.equal(r.shelter[0].picto.length,3);assert.equal(view(r,actorFor(r,'demo-seat-0')).shelter[0].picto[2].label,undefined);draw(r);assert(incidentFor(r.shelter[0],1).resolved);next(r);
   roster(r);event(r);for(const t of r.shelter){const e=incidentFor(t,2),b=t.team*size;assert.equal(t.roster[e.target].confirmed,false);assert.throws(()=>confirm(r,b,2));as(r,e.target,{type:'s-confirm-roster'});assert.throws(()=>confirm(r,e.target,2));confirm(r,b+(e.target-b+1)%size,2)}next(r);
   event(r);for(const t of r.shelter){const e=incidentFor(t,3);assert.equal(t.stock[e.item],0);assert.throws(()=>as(r,t.team*size,{type:'s-allocate',seat:t.team*size,item:e.item}))}supply(r);assert(r.shelter.every(t=>incidentFor(t,3).resolved));next(r);
-  event(r);for(const t of r.shelter){const b=t.team*size;assert.throws(()=>confirm(r,b,4));as(r,b,{type:'s-facility',facility:'受付',cell:1});assert.throws(()=>confirm(r,b,4));as(r,b,{type:'s-facility',facility:'受付',cell:0});as(r,b,{type:'s-facility',facility:'救護・相談',cell:8});confirm(r,b,4)}
+  event(r);for(const t of r.shelter){const b=t.team*size;assert.throws(()=>confirm(r,b,4));as(r,b,{type:'s-facility',facility:'受付',cell:1});assert.throws(()=>confirm(r,b,4));as(r,b,{type:'s-facility',facility:'受付',cell:0});for(const [facility,rule] of Object.entries(LAYOUT_FACILITY_RULES))as(r,b,{type:'s-facility',facility,cell:rule.cells[0]});confirm(r,b,4)}
   all(r,(s,o)=>{as(r,o,{type:'s-place',seat:s,cell:ZONES.indexOf(RESIDENTS[s%size].zone)});as(r,s,{type:'s-agree'})});next(r);
   assert.equal(r.status,'reflection');assert(view(r,host).missions.flat().every(m=>m.done));assert.equal(view(r,host).events.length,5);assert.equal(view(r,actorFor(r,'demo-seat-0')).events[0].teams.length,1);
  }

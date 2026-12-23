@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {makeRoom,apply,view,actorFor} from '../public/engine.js';
-import {RESIDENTS,ROSTER_FIELDS,ZONES,shelterProgress} from '../public/shelter.js';
+import {RESIDENTS,ROSTER_FIELDS,ZONES,shelterProgress,LAYOUT_FACILITY_RULES} from '../public/shelter.js';
 const make=(size=5)=>makeRoom({mode:'shelter',teams:5,size,rehearsal:true});
 const host={host:true};
 const as=(r,s,a)=>apply(r,actorFor(r,'demo-seat-'+s),a);
@@ -17,7 +17,7 @@ test('all 5 stages complete for every class size; drawing, confirmed roster, lim
   for(let i=0;i<r.size*r.teams;i++){const t=r.shelter[Math.floor(i/size)],p=RESIDENTS[i%size];if(t.stock[p.need]===t.allocations.filter(a=>a.item===p.need).length)as(r,i,{type:'s-request',item:p.need});as(r,i,{type:'s-allocate',seat:i,item:p.need});as(r,i,{type:'s-receive',item:p.need})}
   apply(r,host,{type:'next'});apply(r,host,{type:'event'});
   for(let i=0;i<r.size*r.teams;i++){as(r,i,{type:'s-place',seat:i,cell:ZONES.indexOf(RESIDENTS[i%size].zone)});as(r,i,{type:'s-agree'})}
-  for(const t of r.shelter){as(r,t.team*size,{type:'s-facility',facility:'受付',cell:0});as(r,t.team*size,{type:'s-facility',facility:'救護・相談',cell:8});as(r,t.team*size,{type:'s-event'});assert.equal(shelterProgress(r,t.team,4).done,true)}
+  for(const t of r.shelter){for(const [facility,rule] of Object.entries(LAYOUT_FACILITY_RULES))as(r,t.team*size,{type:'s-facility',facility,cell:rule.cells[0]});as(r,t.team*size,{type:'s-event'});assert.equal(shelterProgress(r,t.team,4).done,true)}
   apply(r,host,{type:'next'});assert.equal(r.status,'reflection');assert(view(r,host).missions.flat().every(m=>m.done));assert(r.shelter[0].roster[0].confirmed);assert(r.shelter[0].picto[0].verifiedBy!==null)
  }
 });

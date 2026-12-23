@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {makeRoom,apply,view,actorFor} from '../public/engine.js';
-import {RESIDENTS,residentAt,ZONES,ZONE_CAPACITY,incidentDefinition,SCENARIO_MODES} from '../public/shelter.js';
+import {RESIDENTS,residentAt,ZONES,ZONE_CAPACITY,incidentDefinition,SCENARIO_MODES,LAYOUT_FACILITY_RULES} from '../public/shelter.js';
 import {renderShelter,eventPrompt} from '../public/shelter-ui.js';
 const host={host:true};
 const act=(r,s,a)=>apply(r,actorFor(r,'demo-seat-'+s),a);
@@ -21,7 +21,7 @@ test('varied and challenge modes remain solvable for all team sizes across 80 in
   for(const t of r.shelter){const ss=teamSeats(r,t);for(let i=0;i<size;i++){act(r,ss[(i+1)%size],{type:'s-roster',seat:ss[i],fields:residentAt(r,ss[i])});act(r,ss[i],{type:'s-confirm-roster'})}}event(r);
   for(const t of r.shelter){const e=t.incidents[2];act(r,e.target,{type:'s-confirm-roster'});act(r,t.team*size+(e.target%size+1)%size,{type:'s-event',stage:2,confirmed:true})}next(r);event(r);
   for(const t of r.shelter)for(const s of teamSeats(r,t)){const item=residentAt(r,s).need;if(t.stock[item]===t.allocations.filter(a=>a.item===item).length)act(r,s,{type:'s-request',item});act(r,s,{type:'s-allocate',seat:s,item});act(r,s,{type:'s-receive',item})}next(r);event(r);
-  for(const t of r.shelter){for(const s of teamSeats(r,t)){const z=residentAt(r,s).zone,cell=ZONES.findIndex((v,i)=>v===z&&Object.values(t.placements).filter(c=>c===i).length<ZONE_CAPACITY[i]);assert(cell>=0);act(r,s,{type:'s-place',seat:s,cell});act(r,s,{type:'s-agree'})}const s=t.team*size;act(r,s,{type:'s-facility',facility:'受付',cell:0});act(r,s,{type:'s-facility',facility:'救護・相談',cell:8});act(r,s,{type:'s-event',stage:4,confirmed:true})}next(r);
+  for(const t of r.shelter){for(const s of teamSeats(r,t)){const z=residentAt(r,s).zone,cell=ZONES.findIndex((v,i)=>v===z&&Object.values(t.placements).filter(c=>c===i).length<ZONE_CAPACITY[i]);assert(cell>=0);act(r,s,{type:'s-place',seat:s,cell});act(r,s,{type:'s-agree'})}const s=t.team*size;for(const [facility,rule] of Object.entries(LAYOUT_FACILITY_RULES))act(r,s,{type:'s-facility',facility,cell:rule.cells[0]});act(r,s,{type:'s-event',stage:4,confirmed:true})}next(r);
   assert(view(r,host).missions.flat().every(x=>x.done));assert(view(r,host).events.every(e=>e.teams.every(t=>t.resolved)));
   const serialized=JSON.parse(JSON.stringify(r));assert.equal(residentAt(serialized,0).name,residentAt(r,0).name);
  }

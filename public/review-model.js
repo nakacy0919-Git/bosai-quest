@@ -1,6 +1,6 @@
 // Local-only review state. Uses the same authoritative rules and scoped views as the Worker.
-import {makeRoom,apply,view,actorFor,teamName,missionState,shortCode} from './engine.js?v=20261223ux';
-import {residentAt,ZONES,ZONE_CAPACITY,SHELTER_STAGES,incidentFor} from './shelter.js?v=20261223ux';
+import {makeRoom,apply,view,actorFor,teamName,missionState,shortCode} from './engine.js?v=20261223m5';
+import {residentAt,ZONES,ZONE_CAPACITY,SHELTER_STAGES,incidentFor,LAYOUT_FACILITY_RULES} from './shelter.js?v=20261223m5';
 import {STAGES,scenario} from './data.js?v=20261222d';
 import {paperReceipt} from './picto-model.js?v=20261223b';
 export function reviewRoom(config={}){
@@ -72,11 +72,11 @@ export function demoMission(room){
    for(const s of ss){
     if(t.agreements[s])continue;
     const z=residentAt(room,s).zone;
-    const cell=ZONES.findIndex((v,i)=>v===z&&(room.scenarioMode==='standard'||Object.entries(t.placements).filter(([k,c])=>Number(k)!==s&&c===i).length<ZONE_CAPACITY[i]));
+    const cell=ZONES.findIndex((v,i)=>v===z&&((!room.layoutVersion&&room.scenarioMode==='standard')||Object.entries(t.placements).filter(([k,c])=>Number(k)!==s&&c===i).length<ZONE_CAPACITY[i]));
     if(cell<0)throw Error('配置先がありません。既存の配置を調整してください。');
     act(other(s),{type:'s-place',seat:s,cell});act(s,{type:'s-agree'});
    }
-   act(base,{type:'s-facility',facility:'受付',cell:0});act(base,{type:'s-facility',facility:'救護・相談',cell:8});
+   for(const [facility,rule] of Object.entries(LAYOUT_FACILITY_RULES))act(base,{type:'s-facility',facility,cell:rule.cells[0]});
   }
   for(let k=0;k<=room.stage;k++){
    const e=incidentFor(t,k);if(!e||e.resolved)continue;
