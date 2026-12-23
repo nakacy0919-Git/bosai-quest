@@ -313,6 +313,10 @@ dialog:has(.qr-dialog){width:min(620px,95vw);max-height:94dvh;padding:18px}
   .title-qr-wrap .share-qr .qr{width:76px;height:76px}
   .title-controls .flyer-link{padding:7px 10px}.title-notice{font-size:10px}
 }
+/* Keep all four volunteers between the title and menu on 4:3–16:9 laptops. */
+@media(min-width:1051px) and (min-aspect-ratio:4/3) and (max-aspect-ratio:16/9){
+  .title-shell{background-position:center,center,78% bottom}
+}
 @media(max-width:1050px), (max-aspect-ratio:4/3){
   /* A taller photo crop preserves all four people, with the title above and
      controls below rather than covering the central group on narrow screens. */
