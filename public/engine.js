@@ -1,11 +1,26 @@
-import {makeShelter,shelterApply,shelterView} from './shelter.js?v=20261222p';
+import {makeShelter,shelterApply,shelterView} from './shelter.js?v=20261223ux';
 import {STAGES,scenario} from './data.js?v=20261222d';
 export const teamName=n=>String.fromCharCode(65+n);
 export const token=()=>crypto.randomUUID().replaceAll('-','');
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export function shortCode(n=6){const b=crypto.getRandomValues(new Uint8Array(n));return Array.from(b,x=>alphabet[x%alphabet.length]).join('')}
+// Eight decimal digits for classroom invitations; private tokens remain high entropy.
+export const ROOM_CODE_PATTERN=/^(?:[0-9]{8}|[A-Z2-9]{6,12})$/;
+export function roomCode(){let n;do{n=crypto.getRandomValues(new Uint32Array(1))[0]}while(n>=4200000000);return String(n%100000000).padStart(8,'0')}
+export function cleanName(name){const n=String(name??'').trim();if(!n||n.length>24||/[\u0000-\u001f\u007f]/.test(n))throw Error('ニックネームを1〜24文字で入力してください');return n}
+export function joinAvailable(room,{team,name,playerToken}){
+ if(!Number.isInteger(team)||team<0||team>=room.teams||room.hybrid)throw Error('チームを確認してください');
+ if(room.status!=='lobby')throw Error('ゲーム開始後は新規参加できません');
+ const old=Object.values(room.players).find(p=>p.token===playerToken);
+ if(old){if(old.team!==team)throw Error('別のチームに登録済みです');return old}
+ const available=Array.from({length:room.size},(_,i)=>team*room.size+i).filter(s=>!Object.hasOwn(room.players,s));
+ if(!available.length)throw Error('このチームは満員です。別のチームを選んでください');
+ const index=crypto.getRandomValues(new Uint32Array(1))[0]%available.length;
+ return addPlayer(room,{seat:available[index],name:cleanName(name),playerToken});
+}
+export function publicRoomInfo(room){return {id:room.id,teams:room.teams,size:room.size,hybrid:!!room.hybrid,mode:room.mode==='shelter'?'shelter':'classic',status:room.status,available:Array.from({length:room.teams},(_,t)=>room.size-Object.values(room.players).filter(p=>p.team===t).length)}}
 export function makeRoom({id='REHEARSE',teams=5,size=5,hostToken=token(),rehearsal=false,pack=0,waves=1,mode='classic',scenarioMode='standard',hybrid=false}={}){
- if(!Number.isInteger(teams)||teams<2||teams>5||!Number.isInteger(size)||size<3||size>6)throw Error('人数設定が不正です');
+ if(!Number.isInteger(teams)||teams<2||teams>5||!Number.isInteger(size)||size<2||size>6)throw Error('人数設定が不正です');
  if(![0,1].includes(pack)||![1,2].includes(waves))throw Error('デッキ設定が不正です');if(waves===2)pack=0;
  const room={version:2,id,teams,size,pack,waves,plans:[],resolved:[],hostToken,stage:0,status:'lobby',players:{},cards:[],connections:[],log:[],revision:0,startedAt:null,stageAt:null,events:[],rehearsal};
  if(mode==='shelter'){room.hybrid=hybrid===true;if(room.hybrid)room.teamKeys=Array.from({length:teams},()=>shortCode(12));makeShelter(room,scenarioMode);if(rehearsal)for(let i=0;i<teams*size;i++)addPlayer(room,{seat:i,name:'Player '+(i+1),playerToken:'demo-seat-'+i});return room}
@@ -46,6 +61,15 @@ export function missionState(room,stage,mission){
 function log(room,text,kind='info'){room.log.unshift({text,kind,at:Date.now()});room.log=room.log.slice(0,80)}
 export function apply(room,actor,action){
  if(!action||typeof action.type!=='string')throw Error('操作が不正です');
+ if(action.type==='rename-seat'){
+  if(!actor.host||room.status!=='lobby'||room.hybrid||!Number.isInteger(action.seat)||!Object.hasOwn(room.players,action.seat))throw Error('待機中の個人端末のみ、ホストが名前を修正できます');
+  room.players[action.seat].name=cleanName(action.name);room.revision++;return room;
+ }
+ if(action.type==='reset-team'){
+  if(!actor.host||room.status!=='lobby'||!room.hybrid||!Number.isInteger(action.team)||action.team<0||action.team>=room.teams)throw Error('待機中のみ、ホストがチーム登録を解除できます');
+  for(let i=0;i<room.size;i++)delete room.players[action.team*room.size+i];
+  room.teamKeys[action.team]=shortCode(12);room.revision++;return room;
+ }
  if(action.type==='remove-seat'){
   if(!actor.host||room.status!=='lobby'||room.hybrid||!Number.isInteger(action.seat)||!Object.hasOwn(room.players,action.seat))throw Error('待機中の個人端末のみ、ホストが登録解除できます');
   delete room.players[action.seat];room.revision++;return room;
@@ -65,7 +89,7 @@ export function apply(room,actor,action){
 }
 export function cardDetail(room,c){
  const m=scenario(c.stage,room.teams,c.mission,room.pack||0);let clues=m.clues;
- // 3〜5人でも残りの情報が欠落しないよう、最終役にまとめる
+ // 2〜5人でも残りの情報が欠落しないよう、最終役にまとめる
  const content=c.role===0?m.problem:c.role===room.size-1?clues.slice(c.role-1).join('\n'):clues[c.role-1];
  const plan=room.plans.find(p=>p.stage===c.stage&&p.mission===c.mission);
  return {...c,profile:c.role===0?{secret:m.profile.secret,words:m.profile.words,rule:m.profile.rule,mode:m.profile.mode,methods:m.profile.methods}:undefined,choices:c.role===0&&missionState(room,c.stage,c.mission).ready?plan.options.map(({key,text})=>({key,text})):undefined,prompt:c.role>0?'カードの情報を自分の言葉や絵で説明し、本人に必要か質問する。コードは理解を確認してから公開。':undefined,title:c.role===0?m.title:(content.split('｜')[0]||'情報').slice(0,22),content,scene:m.scene,language:c.role===0?m.language:undefined,method:c.role===0?m.method:undefined,interpretation:c.role===0?m.interpretation:undefined,need:c.role===0?m.need:undefined,code:c.role!==0&&c.offered?c.code:undefined};

@@ -32,8 +32,8 @@ test('variant text, hidden assignments, role portrait and scenario selectors sta
  apply(r,host,{type:'start'});event(r);
  const player=view(r,actorFor(r,'demo-seat-0'));
  assert.equal(player.events[0].title,incidentDefinition(0,1).title);
- assert.match(renderShelter(player,{seat:0}),/portrait-6/);
- assert.match(renderShelter(player,{seat:0}),/伊藤/);
+ assert.match(renderShelter(player,{seat:0,playerTab:"role"}),/portrait-6/);
+ assert.match(renderShelter(player,{seat:0,playerTab:"role"}),/伊藤/);
  assert.match(eventPrompt(0,1),/連絡の行き違い/);
  assert(!JSON.stringify(player).includes('"roles"'));
  assert.throws(()=>makeRoom({mode:'shelter',scenarioMode:'bogus'}));

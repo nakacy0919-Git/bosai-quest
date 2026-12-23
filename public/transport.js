@@ -13,7 +13,7 @@ export function normalizeOrigin(value, location){
 export function roomSocket(origin,room,location){
  const base=normalizeOrigin(origin,location);
  if(!base)throw Error('オンライン通信サーバーが未設定です。1台リハーサルはすぐに使えます。');
- if(!/^[A-Z2-9]{6,12}$/.test(room))throw Error('ルームコードを確認してください。');
+ if(!/^(?:[0-9]{8}|[A-Z2-9]{6,12})$/.test(room))throw Error('ルームコードを確認してください。');
  const u=new URL('/api/room/'+room,base);u.protocol=u.protocol==='https:'?'wss:':'ws:';return u.href;
 }
 export function inviteURL(href,room,origin,size,teams){

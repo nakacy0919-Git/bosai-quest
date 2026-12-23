@@ -3,30 +3,30 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="same-origin">
-<title>BOSAI QUEST | 開発・レビュースタジオ</title>
-<link rel="stylesheet" href="review.css?v=20261223qa">
+<title>BOSAI QUEST | 1台リハーサル・レビュースタジオ</title>
+<link rel="stylesheet" href="review.css?v=20261223ux">
 </head>
 <body>
-<header class="review-header"><a class="brand" href="./index.html">BOSAI <b>QUEST</b></a><span class="local">● ローカル検証 · 本番通信なし</span></header>
+<header class="review-header"><a class="brand" href="./index.html" aria-label="BOSAI QUEST ホームへ戻る"><span class="review-logo">BQ</span> BOSAI <b>QUEST</b></a><span class="local">● ローカル検証 · 本番通信なし</span></header>
 <main>
-<section class="intro"><div><h1>開発・レビュースタジオ</h1><p>ホストと参加者の実画面を同時に操作できます。すべての画面が同じ練習ルームで同期します。</p></div><a href="./index.html">ゲームに戻る</a></section>
+<section class="intro"><div><h1>1台リハーサル・レビュースタジオ</h1><p>ホストと参加者の実画面を同時に操作できます。すべての画面が同じ練習ルームで同期します。</p></div><a href="./index.html">ゲームに戻る</a></section>
 <section class="toolbar" aria-label="レビュー設定">
-<label>開催方式<select id="mode"><option value="digital">72 HOURS・個人端末</option><option value="hybrid">72 HOURS・紙カード共有端末</option><option value="classic">従来版カードゲーム</option></select></label>
+<label>開催方式<select id="mode"><option value="digital">72 HOURS・個人端末</option><option value="hybrid">72 HOURS・紙カード共有端末</option><option value="classic">情報カード協力ゲーム</option></select></label>
 <label>シナリオ<select id="scenario"><option value="standard">固定</option><option value="varied">変化</option><option value="challenge">応用</option></select></label>
 <label>チーム数<select id="teams"><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
-<label>班の人数<select id="size"><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+<label>1チームの人数<select id="size"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
 <button id="reset" class="primary">新しいレビューを開始</button>
 </section>
 <section class="progressbar"><div><strong id="phase">待機中</strong><small id="status" aria-live="polite"></small></div><label>章を選択<select id="chapter"></select></label><button id="jump">章へ移動（デモ）</button><button id="demo">現在の章を自動達成</button><button id="next">次の章へ</button><button id="event">突発イベント</button></section>
 <p class="notice">自動達成・章移動では架空入力を実際の判定処理に送ります。授業での理解度・通信品質を測定する機能ではありません。QRは画面のコードをコピー・入力して試せます。</p>
-<section class="view-controls"><h2>実画面の比較</h2><label>表示サイズ<select id="layout"><option value="compare">2端末を横に比較</option><option value="three">ホスト＋参加者を3列</option><option value="phone">スマートフォン幅</option><option value="focus">参加者Aを大きく表示</option></select></label><label><input type="checkbox" id="showhost" checked> ホストを表示</label></section>
+<section class="view-controls"><h2>実画面の比較</h2><label>表示サイズ<select id="layout"><option value="phone" selected>スマートフォン（390px）</option><option value="tablet">タブレット（768px）</option><option value="compare">画面幅に合わせて2列</option><option value="three">ホスト＋参加者を3列</option><option value="focus">参加者Aを大きく表示</option></select></label><label><input type="checkbox" id="showhost" checked> ホストを表示</label></section>
 <div id="screens">
 <section id="host-area" class="screen host-screen"><div class="screen-head"><strong>ホスト画面</strong><span>実際の進行・投影操作</span></div><iframe title="ホストの実画面" id="host" allow="camera 'none'; microphone 'none'"></iframe></section>
-<section class="players" id="players">
+<section class="players phone" id="players">
 <article class="screen"><div class="screen-head"><label>参加者A<select id="role-a"></select></label><button data-reload="a">再表示</button></div><iframe title="参加者Aの実画面" id="a" allow="camera 'none'; microphone 'none'"></iframe></article>
 <article class="screen" id="second"><div class="screen-head"><label>参加者B<select id="role-b"></select></label><button data-reload="b">再表示</button></div><iframe title="参加者Bの実画面" id="b" allow="camera 'none'; microphone 'none'"></iframe></article>
 </section>
 </div>
 <section class="feedback"><h2>開発チームへのフィードバック</h2><p>気になった画面・再現手順・期待した動作を書き、レビュー情報と一緒にコピーできます。内容は送信されず、このページにのみ保持されます。</p><label for="note">フィードバック</label><textarea id="note" rows="4" placeholder="例：MISSION 02、参加者Bで確認ボタンが分かりづらい。"></textarea><button id="copy" class="primary">レビュー情報とメモをコピー</button><small id="copy-status" aria-live="polite"></small><details><summary>検証用操作ログ</summary><pre id="log"></pre></details></section>
-</main><script type="module" src="review.js?v=20261223qa"></script>
+</main><dialog id="small-screen" aria-labelledby="small-title"><h2 id="small-title">PC・タブレットで体験してください</h2><p>リハーサルでは複数の参加者の画面を同時に比較します。PCまたはタブレットでこのゲームを開き、設定からリハーサルを選択してください。</p><a class="return-home" href="./index.html">ホームへ戻る</a></dialog><script type="module" src="review.js?v=20261223ux"></script>
 </body></html>

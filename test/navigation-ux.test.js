@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {makeRoom,view,actorFor,joinAvailable,publicRoomInfo,token,apply} from '../public/engine.js';
+test('actual app module: home, setup, settings, join wizard, server assigned seat',async()=>{
+ const events={},fields={},store=new Map();
+ const app={innerHTML:'',addEventListener(){},querySelectorAll(){return []},querySelector(){return null}};
+ const modal={innerHTML:'',open:false,addEventListener(){},querySelector(q){if(q==='.join-wizard')return this.innerHTML.includes('join-wizard')?{}:null;return null},showModal(){this.open=true},close(){this.open=false}};
+ const toast={};globalThis.location=new URL('http://localhost:8787/');globalThis.window={innerWidth:390};globalThis.localStorage={getItem(){return null},setItem(){}};globalThis.sessionStorage={getItem(k){return store.get(k)??null},setItem(k,v){store.set(k,v)},removeItem(k){store.delete(k)}};
+ globalThis.document={querySelector(q){return q==='#app'?app:q==='#modal'?modal:q==='#toast'?toast:fields[q]??null},addEventListener(type,fn){events[type]=fn}};
+ globalThis.confirm=()=>true;
+ const interval=globalThis.setInterval;globalThis.setInterval=(...args)=>{let i=interval(...args);i.unref();return i};
+ const timeout=globalThis.setTimeout;globalThis.setTimeout=(...args)=>{let i=timeout(...args);i.unref();return i};
+ const room=makeRoom({id:'00123456',teams:2,size:2,mode:'shelter',hostToken:token()});
+ const sent=[];
+ globalThis.WebSocket=class {constructor(url){this.url=url;this.readyState=1;queueMicrotask(()=>this.onopen?.())}close(){this.readyState=3}send(raw){const m=JSON.parse(raw);sent.push(m);let data;if(m.type==='room-info')data={type:'room-info',room:publicRoomInfo(room)};if(m.type==='join'){joinAvailable(room,{team:m.team,name:m.name,playerToken:m.token});data={type:'state',state:view(room,actorFor(room,m.token))}}if(data)queueMicrotask(()=>this.onmessage?.({data:JSON.stringify(data)}))}};
+ await import('../public/app.js');
+ const click=async(act,data={})=>{await events.click({target:{closest(sel){return sel==='[data-act]'?{dataset:{act,...data}}:null}}});await new Promise(resolve=>queueMicrotask(resolve));await new Promise(resolve=>queueMicrotask(resolve));};
+ assert.match(app.innerHTML,/brandHome/);assert.equal((app.innerHTML.match(/class="title-option/g)||[]).length,3);assert.doesNotMatch(app.innerHTML,/ワークショップ紹介フライヤー/);
+ await click('setup');assert.match(app.innerHTML,/ゲームの開催設定/);await click('setupPick',{field:'size',value:'2'});assert.match(app.innerHTML,/合計 10人/);await click('setupPick',{field:'hybrid',value:'yes'});assert.match(app.innerHTML,/PDF/);
+ await click('setupPick',{field:'mode',value:'classic'});assert.match(app.innerHTML,/情報カード協力ゲーム/);assert.doesNotMatch(app.innerHTML,/従来版のデッキ/);
+ await click('brandHome');await click('settings');assert.match(modal.innerHTML,/1台でリハーサル/);assert.doesNotMatch(modal.innerHTML,/通信サーバー/);await click('review');assert.match(modal.innerHTML,/PC・タブレットで体験/);await click('closeModal');
+ await click('join');assert.match(modal.innerHTML,/ルームコードを入力/);fields['#joinCode']={value:'00123456'};await click('joinLookup');assert.match(modal.innerHTML,/自分のチームを選択/);assert.match(modal.innerHTML,/残り 2人/);await click('joinChooseTeam',{team:'1'});assert.match(modal.innerHTML,/ニックネームを入力/);assert.doesNotMatch(modal.innerHTML,/席番号|通信サーバー/);fields['#name']={value:'テスト参加者'};await click('joinSubmit');
+ assert.equal(sent.at(-1).type,'join');assert.equal(sent.at(-1).team,1);assert.equal(sent.at(-1).seat,undefined);assert.equal(sent.at(-1).size,undefined);
+ assert.equal(Object.keys(room.players).length,1);assert.match(app.innerHTML,/待機|開始/);assert(store.has('bq-session'));assert.equal(modal.open,false);
+ await click('brandHome');assert.match(app.innerHTML,/title-screen/);assert(!store.has('bq-session'));
+});

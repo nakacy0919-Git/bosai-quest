@@ -11,7 +11,7 @@ const root=path.resolve('public');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webp':'image/webp','.png':'image/png'};
 const server=http.createServer(async(req,res)=>{try{const url=new URL(req.url,'http://localhost');if(url.pathname.startsWith('/api/')){res.writeHead(426);res.end();return}
 const f=path.resolve(root,'.'+(url.pathname==='/'?'/index.html':url.pathname));if(!f.startsWith(root+path.sep))throw Error();const data=await fs.readFile(f);res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream'});res.end(data)}catch{res.writeHead(404);res.end('Not found')}});
-server.on('upgrade',(req,socket,head)=>{const id=req.url.match(/^\/api\/room\/([A-Z2-9]{6,12})$/)?.[1];if(!id||!WebSocket.isWebSocket(req)){socket.destroy();return}
+server.on('upgrade',(req,socket,head)=>{const id=req.url.match(/^\/api\/room\/((?:[0-9]{8}|[A-Z2-9]{6,12}))$/)?.[1];if(!id||!WebSocket.isWebSocket(req)){socket.destroy();return}
  if((peers.get(id)?.size||0)>=MAX_ROOM_SOCKETS){socket.end('HTTP/1.1 429 Too Many Requests\r\nConnection: close\r\n\r\n');return}
  if(req.headers.origin&&req.headers.origin!=='http://'+req.headers.host){socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');return}
  const ws=new WebSocket(req,socket,head,[],{maxLength:MAX_FRAME_BYTES}), session={token:null}, budget={};if(!peers.has(id))peers.set(id,new Set());const entry={ws,session};peers.get(id).add(entry);

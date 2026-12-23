@@ -1,4 +1,4 @@
-import {RESIDENTS, residentAt} from './shelter.js?v=20261222p';
+import {RESIDENTS, residentAt} from './shelter.js?v=20261223ux';
 import {qrSvg} from './qr.js?v=20261222l';
 const E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const letter=n=>String.fromCharCode(65+n);
@@ -20,4 +20,17 @@ export const paperCSS=`
 export function printCards(state){
  const win=window.open('','_blank');if(!win){alert('ポップアップを許可して再度お試しください。');return}
  win.document.write('<!doctype html><html lang="ja"><meta charset="utf-8"><title>BOSAI QUEST カードスタジオ</title><style>'+paperCSS+'</style><body><div class="paper-toolbar"><b>カードスタジオ</b><label>印刷対象 <select id="team"><option value="">全チーム</option>'+state.shelter.map(t=>'<option value="'+t.team+'">TEAM '+letter(t.team)+'</option>').join('')+'</select></label><button id="print">印刷 / PDFに保存</button><small>用紙 A4・倍率100%・背景グラフィックON</small></div><main id="sheets">'+paperMarkup(state)+'</main></body></html>');win.document.close();win.opener=null;win.document.querySelector('#team').onchange=e=>win.document.querySelector('#sheets').innerHTML=paperMarkup(state,e.target.value===''?null:Number(e.target.value));win.document.querySelector('#print').onclick=()=>win.print()
+}
+
+// The classic format is a digital game. Printable sheets reproduce only each
+// player's private reading material; live connection codes stay on the device.
+export function classicPaperMarkup(state,onlyTeam=null){
+ const cards=state.cards.filter(c=>onlyTeam===null||c.team===onlyTeam).sort((a,b)=>a.stage-b.stage||a.team-b.team||a.owner-b.owner);
+ const pages=[];
+ for(let i=0;i<cards.length;i+=4)pages.push('<section class="paper-page"><h1>BOSAI QUEST <span>情報カード協力ゲーム · 読むための補助教材</span></h1><div class="paper-grid">'+cards.slice(i,i+4).map(c=>'<article class="paper-card '+(c.role===0?'resident':'support')+'"><header>BOSAI QUEST <small>STAGE '+(c.stage+1)+'</small></header><div class="owner">TEAM '+letter(c.team)+' · メンバー '+(c.owner%state.size+1)+'</div><h2>'+E(c.role===0?'住民のカード':c.title)+'</h2><p dir="auto">'+E(c.content)+'</p>'+(c.profile?'<h3>あなたの役割</h3><p>'+E(c.profile.secret)+'</p><p>'+E(c.profile.rule)+'</p>':'')+'<h3>端末で操作</h3><p>担当のカードを端末で開き、仲間と対話して接続してください。接続コードは端末内で表示します。</p><footer>STAGE '+(c.stage+1)+' · '+(c.role===0?'住民':'情報提供')+'</footer></article>').join('')+'</div><div class="sheet-note">印刷後、TEAM・メンバー番号・ステージに合わせて配布。ゲーム操作そのものは個人端末が必要です。</div></section>');
+ return pages.join('')
+}
+export function printClassicCards(state){
+ const win=window.open('','_blank');if(!win){alert('ポップアップを許可して再度お試しください。');return}
+ win.document.write('<!doctype html><html lang="ja"><meta charset="utf-8"><title>BOSAI QUEST 情報カード補助教材</title><style>'+paperCSS+'</style><body><div class="paper-toolbar"><b>情報カード補助教材</b><label>印刷対象 <select id="team"><option value="">全チーム</option>'+Array.from({length:state.teams},(_,t)=>'<option value="'+t+'">TEAM '+letter(t)+'</option>').join('')+'</select></label><button id="print">印刷 / PDFに保存</button><small>実際の接続・解決案の選択には端末を使用します。</small></div><main id="sheets">'+classicPaperMarkup(state)+'</main></body></html>');win.document.close();win.opener=null;win.document.querySelector('#team').onchange=e=>win.document.querySelector('#sheets').innerHTML=classicPaperMarkup(state,e.target.value===''?null:Number(e.target.value));win.document.querySelector('#print').onclick=()=>win.print()
 }

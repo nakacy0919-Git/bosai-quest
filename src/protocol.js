@@ -1,4 +1,4 @@
-import {makeRoom,addPlayer,actorFor,apply,view,token} from '../public/engine.js';
+import {makeRoom,addPlayer,actorFor,apply,view,token,joinAvailable,publicRoomInfo} from '../public/engine.js';
 export const MAX_MESSAGE_BYTES=4096;
 export const MAX_ROOM_SOCKETS=80;
 export const MAX_FRAME_BYTES=8192;
@@ -21,6 +21,10 @@ export async function handleMessage(io,session,raw){
   session.token=msg.token;await io.save(room);await io.attach(session);await io.broadcast(room);return;
  }
  if(!room)throw Error('ルームがありません');
+ if(msg.type==='room-info'){
+  if(session.token)throw Error('参加後の情報照会はできません');
+  io.send({type:'room-info',room:publicRoomInfo(room)});return;
+ }
  if(msg.type==='team-join'){
   const actor=actorFor(room,msg.token);
   if(!actor.shared||actor.team!==msg.team)throw Error('チーム参加キーを確認してください');
@@ -30,9 +34,14 @@ export async function handleMessage(io,session,raw){
  }
  if(msg.type==='join'){
   if(room.hybrid)throw Error('紙カード版はチーム端末で参加してください');
-  if(!validToken(msg.token))throw Error('参加キーが不正');if(msg.size!==room.size||msg.team!==Math.floor(msg.seat/room.size))throw Error('ホストのチーム人数・席番号を確認してください');
-  if(Object.values(room.players).some(p=>p.token===msg.token&&p.seat!==msg.seat))throw Error('別の席に登録済みです');
-  addPlayer(room,{seat:msg.seat,name:msg.name,playerToken:msg.token});room.revision++;
+  if(!validToken(msg.token))throw Error('参加キーが不正');
+  // Current clients send only the selected team and name. Retain old-client compatibility
+  // with explicit seats but validate them against the authoritative room.
+  if(msg.seat===undefined){joinAvailable(room,{team:msg.team,name:msg.name,playerToken:msg.token})}
+  else {if(!Number.isInteger(msg.seat)||msg.size!==room.size||msg.team!==Math.floor(msg.seat/room.size))throw Error('ホストのチーム人数・席番号を確認してください');
+   if(Object.values(room.players).some(p=>p.token===msg.token&&p.seat!==msg.seat))throw Error('別の席に登録済みです');
+   addPlayer(room,{seat:msg.seat,name:msg.name,playerToken:msg.token});}
+  room.revision++;
   session.token=msg.token;await io.save(room);await io.attach(session);await io.broadcast(room);return;
  }
  if(msg.type==='resume'){actorFor(room,msg.token);session.token=msg.token;await io.attach(session);io.send({type:'state',state:view(room,actorFor(room,session.token))});return}

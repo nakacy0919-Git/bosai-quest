@@ -1,6 +1,6 @@
 // Local-only review state. Uses the same authoritative rules and scoped views as the Worker.
-import {makeRoom,apply,view,actorFor,teamName,missionState,shortCode} from './engine.js?v=20261223qa';
-import {residentAt,ZONES,ZONE_CAPACITY,SHELTER_STAGES,incidentFor} from './shelter.js?v=20261222p';
+import {makeRoom,apply,view,actorFor,teamName,missionState,shortCode} from './engine.js?v=20261223ux';
+import {residentAt,ZONES,ZONE_CAPACITY,SHELTER_STAGES,incidentFor} from './shelter.js?v=20261223ux';
 import {STAGES,scenario} from './data.js?v=20261222d';
 import {paperReceipt} from './picto-model.js?v=20261223b';
 export function reviewRoom(config={}){

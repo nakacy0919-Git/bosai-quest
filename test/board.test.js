@@ -20,7 +20,8 @@ test('all participant, host preview and reflection views render, private reflect
  for(let i=0;i<5;i++){
   if(i)apply(r,host,{type:'next',confirm:true});
   const player=renderShelter(view(r,actor),{seat:7,phase:i,preview:false,rehearsal:false});
-  assert.match(player,/portrait-1/);
+  assert.match(renderShelter(view(r,actor),{seat:7,phase:i,playerTab:"role"}),/portrait-1/);
+  assert.match(player,/player-footer/);
   assert.match(renderShelter(view(r,host),{seat:7,phase:i,preview:true,rehearsal:true}),/s-preview-seat/);
   if(i===3)assert.match(player,/data-board-item="supply"/);
   if(i===4){assert.match(player,/data-board-item="facility"/);assert.match(player,/data-board-target="zone"/)}

@@ -1,6 +1,6 @@
 // Original fictional training scenario; no real participant medical data.
 export const SHELTER_STAGES=[
- {name:'町内の仲間を探せ',en:'FIND YOUR NEIGHBORS',time:'発災直後',minutes:5,scene:0,brief:'自分の困りごとに合う2〜3枚の支援カードを仲間から集め、QRでつなげよう。'},
+ {name:'町内の仲間を探せ',en:'FIND YOUR NEIGHBORS',time:'発災直後',minutes:5,scene:0,brief:'自分の困りごとに必要な支援カードを仲間から集め、QRでつなげよう。'},
  {name:'ピクトグラムを作れ',en:'DRAW TO CONNECT',time:'発災後1時間',minutes:8,scene:4,brief:'言葉を使わずに案内を描き、別の住民に意味が伝わるか確かめる。'},
  {name:'住民の情報を集めろ',en:'KNOW YOUR COMMUNITY',time:'発災後3時間',minutes:7,scene:1,brief:'相手の話を聞いて架空の名簿に入力し、本人に確認してもらう。'},
  {name:'必要な物資を届けろ',en:'SHARE THE SUPPLIES',time:'発災後6時間',minutes:8,scene:3,brief:'確認した名簿をもとに、限られた物資を公平に配布する。'},
@@ -8,7 +8,7 @@ export const SHELTER_STAGES=[
 ];
 // Story and event text describe fictional exercise conditions, not emergency instructions.
 export const STORY=[
- {heading:'その朝、街が変わった。',text:'突然、地面が激しく揺れた。家屋は傷つき、道路にはがれきが散らばっている。集まった住民の中には、言葉が通じず困っている人もいる。まず、互いの状況を知ることから始めよう。',goal:'住民本人が、異なる仲間の2〜3枚の支援カードをQRで接続する。全員の困りごとの支援方針が成立するとクリア。',guide:'困りごとを伝え、仲間が持つ支援カードの内容を相談する。本人が適切なQRをすべて読み取ると1件解決。実際の物資配布はミッション4で行う。'},
+ {heading:'その朝、街が変わった。',text:'突然、地面が激しく揺れた。家屋は傷つき、道路にはがれきが散らばっている。集まった住民の中には、言葉が通じず困っている人もいる。まず、互いの状況を知ることから始めよう。',goal:'住民本人が、必要な枚数の支援カードを異なる仲間から集めてQRで接続する。全員の困りごとの支援方針が成立するとクリア。',guide:'困りごとを伝え、仲間が持つ支援カードの内容を相談する。本人が適切なQRをすべて読み取ると1件解決。実際の物資配布はミッション4で行う。'},
  {heading:'言葉が通じなくても、伝えられる。',text:'避難所には、異なる言語を使う住民が集まっている。案内を読めない人にも、必要な情報を届けたい。',goal:'文字に頼らない案内を描き、別の住民に意味を確認してもらおう。',guide:'絵の上手さを評価しない。相手が何を読み取ったか、分からなかった点を聞く。'},
  {heading:'一人ひとりの事情を知る。',text:'受付が始まった。全員に同じ支援が必要とは限らない。見た目からは分からない希望もある。',goal:'架空の名簿を作成し、それぞれの本人確認を受けよう。',guide:'架空情報のみ扱う。本人の確認を取る意味、情報の共有範囲を話し合う。'},
  {heading:'届いた物資は、限られている。',text:'倉庫には数種類の備蓄が届いた。でも、人数分すべてがそろっているわけではない。',goal:'必要なものを届け、不足時は支援窓口に相談しよう。',guide:'同じ物資を全員に配ることと、必要に応じて配ることの違いを問いかける。受領確認まで行う。'},
@@ -76,10 +76,10 @@ function buildSupportCases(room){
  const used=new Set(room.shelter.flatMap(t=>t.peerCodes||[]));
  const newCode=()=>{let code;do{code='BQ'+Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>linkAlphabet[x%linkAlphabet.length]).join('')}while(used.has(code));used.add(code);return code};
  for(const t of room.shelter){t.supportCases=[];t.supportCards=[];const base=t.team*room.size;
- for(let i=0;i<room.size;i++){const seat=base+i,p=member(seat,room),plan=SUPPORT_PLANS[p.need],required=room.size===3?2:(i%2===0?3:2);
+ for(let i=0;i<room.size;i++){const seat=base+i,p=member(seat,room),plan=SUPPORT_PLANS[p.need],required=Math.min(room.size-1,room.size===3?2:(i%2===0?3:2));
   const cue=p.language+'・'+p.need+'・'+p.name;
   t.supportCases.push({seat,name:p.name,problem:plan.problem,need:p.need,skill:p.skill,required,linked:[],resolved:false});
-  for(let j=0;j<required;j++){const [title,detail]=plan.steps[j];t.supportCards.push({id:'support-'+seat+'-'+j,owner:base+(i+j+1)%room.size,target:seat,code:room.hybrid&&room.scenarioMode==='standard'?'BQH'+linkAlphabet[room.size]+linkAlphabet[t.team]+linkAlphabet[i]+linkAlphabet[j]+'AAA':newCode(),cue,title,detail,used:false})}
+  for(let j=0;j<required;j++){const [title,detail]=room.size===2?[plan.steps[0][0]+"・支援の相談",plan.steps.map(step=>step[1]).join("／")]:plan.steps[j];t.supportCards.push({id:'support-'+seat+'-'+j,owner:base+(i+j+1)%room.size,target:seat,code:room.hybrid&&room.scenarioMode==='standard'?'BQH'+linkAlphabet[room.size]+linkAlphabet[t.team]+linkAlphabet[i]+linkAlphabet[j]+'AAA':newCode(),cue,title,detail,used:false})}
  }}
 }
 export function makeShelter(room,scenarioMode='standard'){
@@ -105,7 +105,7 @@ function launchIncident(room){
  for(const team of room.shelter){
   team.incidents??={};
   const e={id:def.id,variant,stage:phase,resolved:false,confirmations:[],at:Date.now()};
-  if(phase===1){const unused=PICTOS.filter(x=>!team.picto.some(p=>p.label===x));const label=room.scenarioMode&&room.scenarioMode!=='standard'?unused[rand(unused.length)]:unused[0];e.index=team.picto.length;team.picto.push({label,owner:team.team*room.size+2,strokes:null,verifiedBy:null})}
+  if(phase===1){const unused=PICTOS.filter(x=>!team.picto.some(p=>p.label===x));const label=room.scenarioMode&&room.scenarioMode!=='standard'?unused[rand(unused.length)]:unused[0];e.index=team.picto.length;team.picto.push({label,owner:team.team*room.size+(2%room.size),strokes:null,verifiedBy:null})}
   if(phase===2){e.target=team.team*room.size+(room.scenarioMode&&room.scenarioMode!=='standard'?rand(room.size):(team.team+1)%room.size);if(team.roster[e.target])team.roster[e.target].confirmed=false}
   if(phase===3){const pending=Array.from({length:room.size},(_,i)=>team.team*room.size+i).filter(seat=>!team.allocations.some(a=>a.seat===seat&&a.item===member(seat,room).need));if(pending.length){e.item=member(pending[0],room).need;e.withheld=available(team,e.item);team.stock[e.item]-=e.withheld}}
   team.incidents[phase]=e;
