@@ -31,6 +31,7 @@ export function makeRoom({id='REHEARSE',teams=5,size=5,hostToken=token(),rehears
 export function addPlayer(room,{seat,name,playerToken=token()}){
  if(!Number.isInteger(seat)||seat<0||seat>=room.teams*room.size)throw Error('席番号が不正です');
  if(typeof playerToken!=='string'||playerToken.length<8||playerToken.length>100)throw Error('参加キーが不正です');
+ if(playerToken===room.hostToken||room.teamKeys?.includes(playerToken)||Object.values(room.players).some(p=>p.token===playerToken&&p.seat!==seat))throw Error('参加キーはすでに使用されています');
  const old=room.players[seat];
  if(old&&old.token!==playerToken)throw Error('この席は使用中です');
  if(room.status!=='lobby'&&!old)throw Error('ゲーム開始後は新規参加できません');
@@ -45,6 +46,10 @@ export function missionState(room,stage,mission){
 function log(room,text,kind='info'){room.log.unshift({text,kind,at:Date.now()});room.log=room.log.slice(0,80)}
 export function apply(room,actor,action){
  if(!action||typeof action.type!=='string')throw Error('操作が不正です');
+ if(action.type==='remove-seat'){
+  if(!actor.host||room.status!=='lobby'||room.hybrid||!Number.isInteger(action.seat)||!Object.hasOwn(room.players,action.seat))throw Error('待機中の個人端末のみ、ホストが登録解除できます');
+  delete room.players[action.seat];room.revision++;return room;
+ }
  if(room.mode==='shelter'){if(actor.shared){if(!action.type.startsWith('s-')||!Number.isInteger(action.asSeat)||Math.floor(action.asSeat/room.size)!==actor.team||!room.players[action.asSeat])throw Error('自分のチームの住民を選択してください');actor=room.players[action.asSeat]}return shelterApply(room,actor,action);}
  const active=()=>{if(room.status!=='running')throw Error('ゲームが進行中ではありません')};
  const host=()=>{if(!actor.host)throw Error('ホストのみ操作できます')};
