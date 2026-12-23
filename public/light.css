@@ -406,3 +406,19 @@ dialog:has(.picto-editor),dialog:has(.picto-guess){width:min(620px,95vw);max-hei
 
 /* Paper pictograms keep the physical picture off the shared device. */
 .paper-picto-steps{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;font-weight:800;color:#31574b}.paper-picto-steps span{background:#e9f0e5;border:1px solid #c4d7c4;border-radius:8px;padding:8px 10px;flex:1;text-align:center;white-space:nowrap}.s-sign.paper-sign{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#f3efe3;border:1px dashed #bca368;color:#6c5b38;text-align:center;padding:10px;aspect-ratio:1}.paper-sign>span{font-size:40px;line-height:1}.paper-sign>strong{font-size:15px}.paper-sign>small{font-size:12px;color:#6c5b38}.paper-topic{background:#f2f0e5;border:1px solid #c6b77d;border-radius:14px;padding:24px 14px;text-align:center;display:grid;gap:8px}.paper-topic strong{font-size:clamp(28px,6vw,44px);color:#244b3c}.paper-topic small{font-size:14px}.paper-instructions{margin:0;padding:4px 12px 4px 32px;line-height:1.65;font-size:15px}.paper-prompt{gap:14px}.picto-guess .paper-sign{width:100%;height:auto;aspect-ratio:auto;padding:24px 12px}.s-readonly .paper-picto-steps{opacity:.8}
+
+/* Compact, keyboard-accessible home navigation on every app screen. */
+.header,.title-shell .header{min-height:48px;padding-block:5px}
+.header .brand-lockup{gap:9px}
+.header .brand-home{display:flex;align-items:center;min-height:38px;min-width:0;padding:0;border:0;border-radius:8px;background:transparent;color:inherit;text-align:left;box-shadow:none;line-height:1;flex-shrink:0}
+.header .brand-home:hover{background:transparent;color:inherit;box-shadow:none}
+.header .brand-home:hover .brand{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.header .brand-home:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.title-shell .brand-home:focus-visible{outline-color:#eed291}
+.header .brand-mark{width:32px;height:32px;border-radius:8px;font-size:13px}
+.header .brand-copy{display:flex;flex-direction:column;gap:3px;line-height:1}
+.header .brand{display:block;font-size:19px;white-space:nowrap}
+.header .brand-copy small{font-size:9px;line-height:1.2}
+.header-actions button:not(.share-qr){height:34px;min-height:34px}
+/* A lobby QR may need extra height; let it determine the header's minimum. */
+@media(max-width:760px){.header,.title-shell .header{min-height:46px;padding-block:4px}.header .brand-home{min-height:38px}.header .brand{font-size:17px}.header .brand-copy small{font-size:9px}.header .brand-lockup{gap:6px}.header-actions button:not(.share-qr){height:34px;min-height:34px}}
