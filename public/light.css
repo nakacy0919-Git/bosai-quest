@@ -590,3 +590,41 @@ dialog:has(.join-wizard){width:min(540px,calc(100% - 24px));max-height:92dvh;pad
 @media(prefers-reduced-motion:no-preference){.layout-map .placed-resident,.layout-map .placed-facility{animation:layoutPlaced .18s ease-out}@keyframes layoutPlaced{from{transform:scale(.96);opacity:.65}to{transform:scale(1);opacity:1}}}
 .layout-back-palette{display:none}
 @media(max-width:1130px){.layout-back-palette{display:inline-flex;align-items:center;min-height:28px;padding:3px 6px;font-size:11px;margin:3px 0 0}.layout-selection{position:static}}
+
+/* Victory overlays: a warm, unmistakable milestone, without interrupting play. */
+.bq-victory,.bq-victory[popover]{position:fixed;inset:0;z-index:90;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;margin:0;padding:clamp(12px,4vw,40px);border:0;border-radius:0;background:transparent;color:#fdf6df;overflow:hidden;pointer-events:none;display:grid;place-items:center;isolation:isolate;animation:bq-victory-life 2.5s ease both}
+.bq-victory--team,.bq-victory--team[popover],.bq-victory--all,.bq-victory--all[popover]{animation-duration:3.65s}
+.bq-victory[popover]:not(:popover-open){display:none}
+.bq-victory-shade{position:absolute;inset:0;z-index:-3;background:radial-gradient(ellipse at center,#102e29b0 0%,#12342d70 44%,#0e241f25 100%);animation:bq-victory-fade .36s ease both}
+.bq-victory--team .bq-victory-shade,.bq-victory--all .bq-victory-shade{background:radial-gradient(ellipse at center,#102f26df 0%,#12342d98 48%,#0e241f60 100%)}
+.bq-victory-rays{position:absolute;z-index:-2;width:min(110vw,840px);aspect-ratio:1;top:50%;left:50%;border-radius:50%;background:repeating-conic-gradient(from 12deg,transparent 0deg 12deg,#f7d98b22 12deg 17deg,transparent 17deg 29deg);mask-image:radial-gradient(transparent 15%,#000 31%,#000 45%,transparent 71%);animation:bq-victory-rays 3.5s ease-out both}
+.bq-victory-panel{position:relative;display:flex;flex-direction:column;align-items:center;width:min(100%,530px);padding:clamp(22px,4.6vh,44px) clamp(16px,4vw,44px) clamp(20px,3vh,32px);border:1.5px solid #e3c477;border-radius:26px;background:radial-gradient(ellipse at 50% 12%,#fff8d51b,transparent 50%),linear-gradient(155deg,#1e5445 0%,#143d34 53%,#102b26 100%);box-shadow:0 0 0 5px #f6daa024,0 18px 80px #071b18ad,0 0 80px #efca6742;text-align:center;overflow:hidden;animation:bq-victory-panel .5s cubic-bezier(.15,.8,.26,1.13) both}
+.bq-victory-panel::after{content:"";position:absolute;pointer-events:none;inset:0;background:linear-gradient(112deg,transparent 15%,#fff3ca18 43%,#fff6de2d 49%,transparent 64%);transform:translateX(-120%);animation:bq-victory-sheen 1.2s .32s ease-out both}
+.bq-victory--progress .bq-victory-panel{width:min(100%,450px)}
+.bq-victory-symbol{position:relative;display:grid;place-items:center;width:clamp(70px,13vw,108px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 24%,#fff5c7,#f7dc92 37%,#ca9e50 76%,#a16d2d);color:#15483a;font-size:clamp(42px,7.8vw,68px);font-weight:950;line-height:1;box-shadow:0 0 0 5px #fce4aa38,inset 0 0 0 3px #fff3c9,0 0 38px #fbd37981;animation:bq-victory-check .55s .11s cubic-bezier(.14,.84,.36,1.22) both;margin-bottom:18px}
+.bq-victory-ring{position:absolute;inset:-9px;border:1px solid #f7e0a9;border-radius:50%;animation:bq-victory-ring 1.25s .18s ease-out both}
+.bq-victory-kicker{font-size:clamp(10px,2.7vw,14px);letter-spacing:.16em;color:#f4d890;font-weight:850;margin:0 0 8px}
+.bq-victory-title{font-weight:950;font-size:clamp(29px,7.8vw,54px);line-height:1.18;letter-spacing:-.045em;color:#fff5d9;text-shadow:0 2px 14px #e7bf5770;overflow-wrap:anywhere;animation:bq-victory-rise .4s .21s ease both}
+.bq-victory-detail{font-size:clamp(13px,3.6vw,21px);font-weight:800;line-height:1.45;margin:9px 0 14px;color:#fff6e2}
+.bq-victory-meter{display:flex;align-items:baseline;justify-content:center;gap:5px;color:#fae4a7;font-size:clamp(12px,3vw,16px);font-variant-numeric:tabular-nums;font-weight:750}
+.bq-victory-meter strong{font-size:clamp(27px,6.7vw,44px);font-weight:950;color:#fff6d8;line-height:1.1}
+.bq-victory-bar{width:min(240px,82%);height:6px;background:#fbe4af2b;border-radius:99px;margin:8px auto 12px;overflow:hidden}
+.bq-victory-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f7c768,#fff2b0,#d8f6c5);transform-origin:left;animation:bq-victory-fill .75s .24s ease-out both}
+.bq-victory-caption{margin:0;color:#e4e9da;font-size:clamp(11px,3vw,15px);line-height:1.45}
+.bq-victory-particles{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none}
+.bq-victory-particle{position:absolute;top:46%;left:50%;height:9px;width:6px;border-radius:2px;background:#f4d581;box-shadow:0 0 5px #fce4ac60;opacity:0;animation:bq-victory-particle 1.55s calc(.13s + var(--delay)) cubic-bezier(.1,.65,.4,1) both}
+.bq-victory-particle:nth-child(3n){background:#a1d8b5;border-radius:50%;width:8px;height:8px}.bq-victory-particle:nth-child(5n){background:#fff4cf;width:8px;height:8px;transform:rotate(45deg)}
+.bq-victory--all .bq-victory-panel{border:2px solid #ffdda0;box-shadow:0 0 0 6px #f6daa045,0 0 90px #efca6777,0 22px 90px #071b18b9}
+.victory-preview-actions{display:flex;flex-wrap:wrap;gap:8px}.victory-preview-actions button{flex:1;min-width:125px}
+@keyframes bq-victory-life{0%{opacity:0}8%,82%{opacity:1}100%{opacity:0}}
+@keyframes bq-victory-fade{from{opacity:0}to{opacity:1}}
+@keyframes bq-victory-panel{from{opacity:0;transform:translateY(18px) scale(.85)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes bq-victory-check{from{opacity:0;transform:scale(.55) rotate(-13deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes bq-victory-ring{0%{opacity:.8;transform:scale(.9)}100%{opacity:0;transform:scale(1.85)}}
+@keyframes bq-victory-rays{from{opacity:0;transform:translate(-50%,-50%) scale(.6) rotate(-8deg)}35%{opacity:1}to{opacity:.55;transform:translate(-50%,-50%) scale(1.08) rotate(10deg)}}
+@keyframes bq-victory-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes bq-victory-sheen{to{transform:translateX(120%)}}
+@keyframes bq-victory-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes bq-victory-particle{0%{opacity:0;transform:translate(0,0) scale(.2)}16%{opacity:.95}62%{opacity:.8}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--turn)) scale(.8)}}
+@media(max-height:470px){.bq-victory-panel{padding:12px 16px;max-height:96%;border-radius:17px}.bq-victory-symbol{width:48px;font-size:29px;margin-bottom:7px}.bq-victory-title{font-size:30px}.bq-victory-detail{margin:4px 0 6px;font-size:14px}.bq-victory-kicker{margin-bottom:3px;font-size:10px}.bq-victory-meter strong{font-size:27px}.bq-victory-bar{margin:4px auto 6px}.bq-victory-caption{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.bq-victory,.bq-victory[popover]{animation:bq-victory-life 2.5s linear both}.bq-victory--team,.bq-victory--team[popover],.bq-victory--all,.bq-victory--all[popover]{animation-duration:3.65s}.bq-victory-panel,.bq-victory-title,.bq-victory-symbol,.bq-victory-shade,.bq-victory-bar i{animation:none}.bq-victory-rays,.bq-victory-particles,.bq-victory-ring,.bq-victory-panel::after{display:none}}
