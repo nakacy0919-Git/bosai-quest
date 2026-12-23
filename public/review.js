@@ -11,7 +11,7 @@ function reset(ask=false){
  const mode=$('mode').value;room=reviewRoom({teams:Number($('teams').value),size:Number($('size').value),mode:mode==='classic'?'classic':'shelter',hybrid:mode==='hybrid',scenarioMode:$('scenario').value,pack:classicPack,waves:classicWaves});logs=[];log('レビュー開始 · '+mode);
  const roles=reviewRoles(room).slice(1);for(const [i,id] of ['a','b'].entries()){$('role-'+id).replaceChildren(...roles.map(r=>new Option(r.label,r.id)));$('role-'+id).value=roles[i].id;frames.find(f=>f.id===id).role=roles[i].id}
  $('chapter').replaceChildren(...stageNames(room).map((n,i)=>new Option('M'+(i+1)+' '+n,String(i))),new Option('振り返り',String(stageNames(room).length)));
- frames.forEach(loadFrame);refresh();
+ frames.forEach(loadFrame);refresh();$('setup-dialog').close();
 }
 function perform(fn,label){try{fn();log(label);broadcast()}catch(e){log('操作を拒否：'+e.message);broadcast();$('status').textContent=e.message}}
 window.addEventListener('message',e=>{
@@ -27,8 +27,34 @@ $('reset').onclick=()=>reset(true);
 $('mode').onchange=()=>{$('scenario').disabled=$('mode').value==='classic'};
 for(const id of ['a','b']){$('role-'+id).onchange=()=>{const f=frames.find(f=>f.id===id);f.role=$('role-'+id).value;loadFrame(f)}}
 document.querySelectorAll('[data-reload]').forEach(b=>b.onclick=()=>loadFrame(frames.find(f=>f.id===b.dataset.reload)));
-$('layout').onchange=()=>{$('players').className='players '+$('layout').value;$('screens').classList.toggle('three',$('layout').value==='three')};
-$('showhost').onchange=()=>{$('host-area').hidden=!$('showhost').checked;$('screens').classList.toggle('hide-host',!$('showhost').checked)};
+// Keep controls and every visible simulated device within the viewport.
+let compareLayout='phone',deviceLayout='phone';
+const fitFrames=()=>{
+ for(const f of frames){
+  const parent=f.element.parentElement,w=parent.clientWidth,h=parent.clientHeight;if(w<1||h<1)continue;
+  const host=f.id==='host',fluid=!host&&deviceLayout==='compare';
+  const width=host?1100:fluid?Math.max(300,w-8):deviceLayout==='tablet'?768:390;
+  const height=host?760:fluid?Math.max(320,h-8):deviceLayout==='tablet'?900:740;
+  const zoom=Math.min((w-14)/width,(h-14)/height,1.15);
+  f.element.style.setProperty('--frame-width',width+'px');f.element.style.setProperty('--frame-height',height+'px');f.element.style.setProperty('--frame-zoom',Math.max(.05,zoom));
+ }
+};
+function arrange(){
+ const mode=$('layout').value,focus=['focus','focus-b','host'].includes(mode);
+ if(!focus){compareLayout=mode;deviceLayout=mode==='tablet'?'tablet':mode==='compare'?'compare':'phone';if(mode==='three')$('showhost').checked=true}
+ const hostOnly=mode==='host',hostVisible=hostOnly||!focus&&$('showhost').checked;
+ $('showhost').disabled=focus;$('host-area').hidden=!hostVisible;
+ $('screens').className=(hostOnly?'host-mode ':focus?'focus-mode ':'')+(!hostVisible?'hide-host':'');
+ $('players').className='players '+(focus?mode:deviceLayout);
+ for(const b of document.querySelectorAll('[data-focus]')){const selected=(b.dataset.focus==='host'&&hostOnly)||(b.dataset.focus==='a'&&mode==='focus')||(b.dataset.focus==='b'&&mode==='focus-b');b.textContent=selected?'比較に戻る':'拡大';b.setAttribute('aria-label',selected?'比較に戻る':(b.dataset.focus==='host'?'ホスト':'参加者'+b.dataset.focus.toUpperCase())+'を拡大')}
+ requestAnimationFrame(fitFrames);
+}
+$('layout').onchange=arrange;$('showhost').onchange=()=>{if($('layout').value==='three'&&!$('showhost').checked)$('layout').value='phone';arrange()};
+document.querySelectorAll('[data-focus]').forEach(b=>b.onclick=()=>{const target={host:'host',a:'focus',b:'focus-b'}[b.dataset.focus];$('layout').value=$('layout').value===target?compareLayout:target;arrange()});
+document.querySelectorAll('[data-open-panel]').forEach(b=>b.onclick=()=>$(b.dataset.openPanel).showModal());
+document.querySelectorAll('[data-close-panel]').forEach(b=>b.onclick=()=>$(b.dataset.closePanel).close());
+const observer=new ResizeObserver(fitFrames);frames.forEach(f=>observer.observe(f.element.parentElement));
+window.addEventListener('resize',fitFrames);
 $('demo').onclick=()=>perform(()=>demoMission(room),'デモ入力で現在の章を達成');
 $('next').onclick=()=>perform(()=>{if(room.status==='lobby')reviewApply(room,'host',{type:'start'});else{const d=reviewView(room,'host').missions[room.stage].every(x=>x.done);if(!d&&!confirm('未解決の課題を引き継いで次へ進みますか？'))return;reviewApply(room,'host',{type:'next',confirm:true})}},'章を進行');
 $('event').onclick=()=>perform(()=>reviewApply(room,'host',{type:'event'}),'突発イベント');
@@ -38,4 +64,4 @@ $('copy').onclick=async()=>{const result=['BOSAI QUEST レビュー','章：'+$(
 for(const [id,key,allowed] of [['mode','mode',['digital','hybrid','classic']],['scenario','scenario',['standard','varied','challenge']],['teams','teams',['2','3','4','5']],['size','size',['2','3','4','5','6']]]){const v=params.get(key);if(allowed.includes(v))$(id).value=v}
 $('scenario').disabled=$('mode').value==='classic';
 const small=window.innerWidth<700||(/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent||'')&&Math.min(screen.width,screen.height)<600);
-if(small){document.querySelector('main').hidden=true;$('small-screen').showModal();$('small-screen').addEventListener('cancel',e=>{e.preventDefault();location.href='./index.html'})}else reset();
+if(small){document.querySelector('main').hidden=true;$('small-screen').showModal();$('small-screen').addEventListener('cancel',e=>{e.preventDefault();location.href='./index.html'})}else{if(window.innerWidth<1100)$('showhost').checked=false;arrange();reset();}

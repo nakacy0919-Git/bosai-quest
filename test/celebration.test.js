@@ -42,3 +42,25 @@ test('past-stage completion during a later chapter is still announced',()=>{
  const prev=make({stage:3}),next=make({stage:3,revision:2});
  next.missions[2]=row(2,[1,0]);assert.equal(successCue(prev,next).number,'MISSION 03');
 });
+
+test('audio unlocks only when enabled and schedules a larger original fanfare for clear',async()=>{
+ const {createCueAudio}=await import('../public/celebration.js');
+ let enabled=false,contexts=0,notes=0;
+ const param=()=>({value:0,setValueAtTime(){},exponentialRampToValueAtTime(){}});
+ const node=()=>({connect(){},disconnect(){}});
+ const prior=globalThis.window;
+ globalThis.window={AudioContext:class{
+  constructor(){contexts++;this.state='running';this.currentTime=1;this.destination={}}
+  createDynamicsCompressor(){return {...node(),threshold:param(),knee:param(),ratio:param()}}
+  createGain(){return {...node(),gain:param()}}
+  createOscillator(){return {...node(),frequency:param(),start(){notes++},stop(){}}}
+ }};
+ try{
+  const cue=createCueAudio(()=>enabled);
+  cue.unlock();cue.play('team');assert.equal(contexts,0);assert.equal(notes,0);
+  enabled=true;cue.unlock();assert.equal(contexts,1);
+  cue.play('progress');const step=notes;assert.ok(step>=4);
+  cue.play('team');assert.ok(notes-step>step);
+  enabled=false;cue.play('all');assert.equal(contexts,1);cue.stop();
+ }finally{if(prior===undefined)delete globalThis.window;else globalThis.window=prior}
+});
