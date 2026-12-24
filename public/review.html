@@ -14,7 +14,7 @@
 <label>シナリオ<select id="scenario"><option value="standard">固定</option><option value="varied">変化</option><option value="challenge">応用</option></select></label>
 <label>チーム数<select id="teams"><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
 <label>1チームの人数<select id="size"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
-<button id="reset" class="primary">新しいレビューを開始</button>
+<label>進行方法<select id="pace"><option value="team">チームごとに進む</option><option value="host">先生が一斉進行</option></select></label><label>住民役<select id="roleMode"><option value="choice">選択／おまかせ</option><option value="auto">自動割り当て</option></select></label><button id="reset" class="primary">新しいレビューを開始</button>
 </section></dialog>
 <section class="studio-controls" aria-label="レビュー操作">
 <section class="progressbar"><div class="phase-info"><strong id="phase">待機中</strong><small id="status" aria-live="polite"></small></div><div class="chapter-control"><label for="chapter">ミッション</label><select id="chapter" aria-label="章を選択"></select><button id="jump">章へ移動</button></div><div class="progress-actions"><button id="demo">自動達成</button><button id="next" class="primary">次の章へ</button><button id="event">突発イベント</button></div></section>
@@ -28,5 +28,5 @@
 </section>
 </div>
 <dialog id="feedback-dialog" class="studio-dialog" aria-labelledby="feedback-title"><div class="dialog-head"><h2 id="feedback-title">開発チームへのフィードバック</h2><button type="button" data-close-panel="feedback-dialog">閉じる</button></div><section class="feedback"><p>気になった画面・再現手順・期待した動作を書き、レビュー情報と一緒にコピーできます。内容は送信されず、このページにのみ保持されます。</p><label for="note">フィードバック</label><textarea id="note" rows="4" placeholder="例：MISSION 02、参加者Bで確認ボタンが分かりづらい。"></textarea><button id="copy" class="primary">レビュー情報とメモをコピー</button><small id="copy-status" aria-live="polite"></small><details><summary>検証用操作ログ</summary><pre id="log"></pre></details></section></dialog>
-</main><dialog id="small-screen" aria-labelledby="small-title"><h2 id="small-title">PC・タブレットで体験してください</h2><p>リハーサルでは複数の参加者の画面を同時に比較します。PCまたはタブレットでこのゲームを開き、設定からリハーサルを選択してください。</p><a class="return-home" href="./index.html">ホームへ戻る</a></dialog><script type="module" src="review.js?v=20261223studio"></script>
+</main><dialog id="small-screen" aria-labelledby="small-title"><h2 id="small-title">PC・タブレットで体験してください</h2><p>リハーサルでは複数の参加者の画面を同時に比較します。PCまたはタブレットでこのゲームを開き、設定からリハーサルを選択してください。</p><a class="return-home" href="./index.html">ホームへ戻る</a></dialog><script type="module" src="review.js?v=20261224teams"></script>
 </body></html>

@@ -10,7 +10,8 @@ export function successCue(prev,next,{previewTeam=null}={}){
  if(!prev.actor||!next.actor||!!prev.actor.host!==!!next.actor.host||prev.actor.team!==next.actor.team||prev.actor.seat!==next.actor.seat)return null;
  const host=next.actor.host&&previewTeam===null,team=previewTeam??next.actor.team;
  const changes=[];
- for(let stage=0;stage<=next.stage;stage++){
+ const maxStage=host&&next.pace==='team'?Math.min(4,Math.max(...next.teamStages)):next.stage;
+ for(let stage=0;stage<=maxStage;stage++){
   const before=prev.missions?.[stage]||[],row=next.missions?.[stage]||[];
   const relevant=row.filter(m=>host||m.team===team);
   if(!relevant.length)continue;

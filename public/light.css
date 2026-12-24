@@ -628,3 +628,45 @@ dialog:has(.join-wizard){width:min(540px,calc(100% - 24px));max-height:92dvh;pad
 @keyframes bq-victory-particle{0%{opacity:0;transform:translate(0,0) scale(.2)}16%{opacity:.95}62%{opacity:.8}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--turn)) scale(.8)}}
 @media(max-height:470px){.bq-victory-panel{padding:12px 16px;max-height:96%;border-radius:17px}.bq-victory-symbol{width:48px;font-size:29px;margin-bottom:7px}.bq-victory-title{font-size:30px}.bq-victory-detail{margin:4px 0 6px;font-size:14px}.bq-victory-kicker{margin-bottom:3px;font-size:10px}.bq-victory-meter strong{font-size:27px}.bq-victory-bar{margin:4px auto 6px}.bq-victory-caption{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.bq-victory,.bq-victory[popover]{animation:bq-victory-life 2.5s linear both}.bq-victory--team,.bq-victory--team[popover],.bq-victory--all,.bq-victory--all[popover]{animation-duration:3.65s}.bq-victory-panel,.bq-victory-title,.bq-victory-symbol,.bq-victory-shade,.bq-victory-bar i{animation:none}.bq-victory-rays,.bq-victory-particles,.bq-victory-ring,.bq-victory-panel::after{display:none}}
+
+/* Character reveal, readable step guide and team's next action. */
+.role-onboarding{display:grid;gap:13px;min-width:0}
+.role-onboarding h2{font-size:clamp(20px,4.8vw,28px);line-height:1.3;margin:0}
+.role-onboarding>p,.role-reveal-heading p{font-size:13px;line-height:1.55;color:#526b5e}
+.role-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.role-choice{display:flex;align-items:center;text-align:left;gap:10px;padding:10px;min-height:96px;background:#fffdfa;border:1px solid #d4cbb2;border-radius:12px;color:#244f43;min-width:0}
+.role-choice .s-portrait{width:56px;height:66px;min-width:56px;border-radius:9px}
+.role-choice span{display:grid;gap:4px;min-width:0}
+.role-choice strong{font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+.role-choice small{font-size:11px;line-height:1.3;white-space:normal}
+.role-choice.current{border:2px solid #2c8567;background:#e8f3ec}
+.role-choice:disabled{opacity:.47;filter:grayscale(.4)}
+.role-choice-note{font-size:12px;color:#647669}
+.role-reveal-heading{text-align:center;padding:13px 10px;background:linear-gradient(135deg,#173f33,#2b6d55);color:#fffefa;border-radius:13px}
+.role-reveal-heading .s-eyebrow{color:#f5db91}.role-reveal-heading p{color:#eff8ef;margin-top:8px}
+.role-reveal .s-role-heading{align-items:center;gap:14px}
+.role-reveal .s-role-heading .s-portrait{width:100px;height:118px;min-width:100px}
+.role-reveal .s-role-heading h3{font-size:30px;line-height:1.15}
+.role-reveal .s-resident{padding:13px;gap:9px}
+.role-reveal .s-resident dl{margin:0}
+.role-onboarding-tip{background:#f2eddc;border-radius:10px;padding:10px;font-size:12px;line-height:1.5}
+.role-intro-actions{position:sticky;bottom:0;padding:8px 0 2px;background:#fffefa;display:flex;gap:8px;z-index:2}
+.role-intro-actions button{flex:1;min-height:46px}
+.lobby-role-preview{display:grid;justify-items:center;gap:10px;padding:12px;border:1px solid #d4cbb2;border-radius:12px;background:#fcfaf1}
+.mission-guide{padding:11px 13px;border:1px solid #b4cbb8;background:#edf5ee;border-radius:12px;color:#224d3f}
+.mission-guide summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none;font-size:13px}
+.mission-guide summary::-webkit-details-marker{display:none}
+.mission-guide summary span{font-size:11px;color:#526b5e}
+.mission-guide ol{margin:7px 0 4px;padding-left:20px;display:grid;gap:3px;font-size:12px;line-height:1.45}
+.mission-guide p{padding-top:5px;border-top:1px solid #c7d9c9;font-size:11px;line-height:1.4;color:#496b59}
+.team-advance{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border:1px solid #8bb99f;border-radius:12px;background:#e5f3e7;flex-shrink:0}
+.team-advance>div{display:grid;gap:2px;min-width:0}
+.team-advance b{color:#195c42;font-size:14px;line-height:1.3}
+.team-advance small{font-size:11px;color:#426a54}
+.team-advance button{min-height:44px;white-space:normal;flex-shrink:0}
+.s-mini-stages .current{border-color:#b28b4a;background:#f5e7b7;color:#745326}
+.early-reflection{padding:13px;margin:8px 0;background:#e0f1e5;border-radius:9px;color:#24543e}
+.role-catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:10px}
+.role-catalog>div{display:flex;align-items:center;gap:8px;background:#f4f4e9;padding:8px;border-radius:9px}
+.role-catalog>div>div:last-child{display:grid;gap:3px}
+@media(max-width:520px){.role-choice-grid{gap:6px}.role-choice{padding:7px;gap:6px;min-height:84px}.role-choice .s-portrait{width:44px;height:54px;min-width:44px}.role-choice strong{font-size:14px}.role-choice small{font-size:10px}.role-reveal .s-role-heading .s-portrait{width:78px;height:93px;min-width:78px}.role-reveal .s-role-heading h3{font-size:25px}.role-onboarding{gap:9px}.mission-guide{padding:8px 10px}.team-advance button{font-size:12px;max-width:46%}.team-advance b{font-size:12px}.team-advance small{font-size:10px}}

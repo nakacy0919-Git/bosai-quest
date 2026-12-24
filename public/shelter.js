@@ -124,10 +124,10 @@ const SUPPORT_PLANS={
  'パーティション':{problem:'人の目が気になり、落ち着いて生活や相談ができない。',steps:[['プライバシーの聞き取り','本人が安心して話せる環境と希望を確認する。'],['間仕切りの支援要請','設備担当にパーティションの必要性を伝える。'],['生活場所の調整','他の住民と相談し、通路を妨げない場所を検討する。']]},
  '飲料水':{problem:'飲料水が必要だが、配布場所と受け取り方が分からない。',steps:[['飲料水の必要確認','本人に何が必要か、どのように受け取りたいかを聞く。'],['配布場所の案内','配布担当に確認し、本人が分かる方法で案内する。'],['受け取りの配慮','並ぶ方法や持ち運びに配慮が必要か本人と相談する。']]}
 };
-function buildSupportCases(room){
- const used=new Set(room.shelter.flatMap(t=>t.peerCodes||[]));
+function buildSupportCases(room,onlyTeam=null){
+ const used=new Set(room.shelter.flatMap(t=>[...(t.peerCodes||[]),...(t.team!==onlyTeam?(t.supportCards||[]).map(c=>c.code):[])]));
  const newCode=()=>{let code;do{code='BQ'+Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>linkAlphabet[x%linkAlphabet.length]).join('')}while(used.has(code));used.add(code);return code};
- for(const t of room.shelter){t.supportCases=[];t.supportCards=[];const base=t.team*room.size;
+ for(const t of room.shelter){if(onlyTeam!==null&&t.team!==onlyTeam)continue;t.supportCases=[];t.supportCards=[];const base=t.team*room.size;
  for(let i=0;i<room.size;i++){const seat=base+i,p=member(seat,room),plan=SUPPORT_PLANS[p.need],required=Math.min(room.size-1,room.size===3?2:(i%2===0?3:2));
   const cue=p.language+'・'+p.need+'・'+p.name;
   t.supportCases.push({seat,name:p.name,problem:plan.problem,need:p.need,skill:p.skill,required,linked:[],resolved:false});
@@ -137,9 +137,36 @@ function buildSupportCases(room){
 export function makeShelter(room,scenarioMode='standard'){
  check(Object.hasOwn(SCENARIO_MODES,scenarioMode),'シナリオ設定が不正です');room.scenarioMode=scenarioMode;room.eventVariants=Array.from({length:5},()=>scenarioMode==='standard'?0:rand(2));
  room.mode='shelter';room.layoutVersion=LAYOUT_VERSION;room.pauseAt=null;room.extraSeconds=0;room.shelter=Array.from({length:room.teams},(_,team)=>({team,seen:{},picto:[{label:PICTOS[team%6],owner:team*room.size,strokes:null,verifiedBy:null},{label:PICTOS[(team+2)%6],owner:team*room.size+1,strokes:null,verifiedBy:null}],roster:{},stock:{...STOCK},allocations:[],requests:{},placements:{},facilities:{},agreements:{},event:null,eventResolved:false,incidents:{}}));
- if(scenarioMode!=='standard')for(const t of room.shelter){t.roles=shuffled(RESIDENTS.map((_,i)=>i)).slice(0,room.size);const labels=shuffled(PICTOS);t.picto.forEach((p,i)=>p.label=labels[i]);for(const item of Object.keys(STOCK)){const demand=t.roles.filter(i=>RESIDENTS[i].need===item).length;t.stock[item]=scenarioMode==='challenge'?Math.max(0,demand-1-rand(2)):Math.max(0,demand+rand(3)-1)} }
+ if(scenarioMode!=='standard')for(const t of room.shelter){const foreign=shuffled(RESIDENTS.map((_,i)=>i).filter(i=>RESIDENTS[i].language!=='日本語'))[0],local=shuffled(RESIDENTS.map((_,i)=>i).filter(i=>RESIDENTS[i].language==='日本語'))[0];t.roles=shuffled([foreign,local,...shuffled(RESIDENTS.map((_,i)=>i).filter(i=>i!==foreign&&i!==local)).slice(0,room.size-2)]);const labels=shuffled(PICTOS);t.picto.forEach((p,i)=>p.label=labels[i]);for(const item of Object.keys(STOCK)){const demand=t.roles.filter(i=>RESIDENTS[i].need===item).length;t.stock[item]=scenarioMode==='challenge'?Math.max(0,demand-1-rand(2)):Math.max(0,demand+rand(3)-1)} }
+ if(room.roleMode==='choice'&&!room.hybrid)for(const t of room.shelter){t.roles??=Array.from({length:room.size},(_,i)=>i);t.roleClaims={}}
+ if(room.pace==='team')for(const t of room.shelter){t.stage=0;t.stageAt=null;t.extraSeconds=0}
  generatePeerCodes(room);buildSupportCases(room);
  return room;
+}
+// Independent team clocks and stages are authoritative; older rooms keep synchronized rules.
+export const teamStage=(room,t)=>room.pace==='team'?(t.stage??0):room.stage;
+export function releaseRole(room,seat){const t=room.shelter?.[Math.floor(seat/room.size)];if(t?.roleClaims)delete t.roleClaims[seat]}
+function chooseRole(room,actor,a){
+ check(room.status==='lobby'&&room.roleMode==='choice'&&!room.hybrid&&!actor.host&&own(room,actor.team,actor.seat),'待機中の個人端末でのみ役割を選べます');
+ const t=room.shelter[actor.team],i=actor.seat%room.size;
+ check(t.roleClaims&&t.roles,'役割選択は利用できません');
+ const role=a.role===null?t.roles[i]:a.role,j=t.roles.indexOf(role);
+ check(Number.isInteger(role)&&j>=0,'このチームの役割を選んでください');
+ check(j===i||!t.roleClaims[actor.team*room.size+j],'この役割は他の仲間が選択済みです');
+ if(j!==i){[t.roles[i],t.roles[j]]=[t.roles[j],t.roles[i]];buildSupportCases(room,actor.team)}
+ t.roleClaims[actor.seat]=true;
+}
+function syncTeamStage(room){
+ const active=room.shelter.filter(t=>t.stage<5);
+ if(!active.length){room.stage=4;room.status='reflection';return}
+ room.stage=Math.min(...active.map(t=>t.stage));
+ const first=active.find(t=>t.stage===room.stage);room.stageAt=first.stageAt;room.extraSeconds=first.extraSeconds;
+}
+function advanceTeam(room,t,phase,force=false){
+ check(Number.isInteger(phase)&&phase===t.stage&&phase<5,'ミッションはすでに進みました');
+ check(force||shelterProgress(room,t.team,phase).done,'先に現在のミッションをチームで完了してください');
+ t.stage++;t.stageAt=Date.now();t.extraSeconds=0;
+ record(room,{team:t.team},t.stage===5?'全ミッションの振り返りへ':SHELTER_STAGES[t.stage].name+' 開始','event');
 }
 export function shelterProgress(room,t,s){
  const team=room.shelter[t],size=room.size;
@@ -158,8 +185,9 @@ const record=(room,actor,text,kind='info')=>{room.log.unshift({text:'TEAM '+Stri
 const available=(team,item)=>team.stock[item]-team.allocations.filter(x=>x.item===item).length;
 function launchIncident(room){
  const phase=room.stage,variant=room.eventVariants?.[phase]??0,def=incidentDefinition(phase,variant);
- check(!room.shelter.some(t=>incidentFor(t,phase)),'このミッションの突発イベントは発生済みです');
- for(const team of room.shelter){
+ const targets=room.shelter.filter(t=>teamStage(room,t)===phase&&!incidentFor(t,phase));
+ check(targets.length,'現在のミッションの突発イベントは発生済みです');
+ for(const team of targets){
   team.incidents??={};
   const e={id:def.id,variant,stage:phase,resolved:false,confirmations:[],at:Date.now()};
   if(phase===1){const unused=PICTOS.filter(x=>!team.picto.some(p=>p.label===x));const label=room.scenarioMode&&room.scenarioMode!=='standard'?unused[rand(unused.length)]:unused[0];e.index=team.picto.length;team.picto.push({label,owner:team.team*room.size+(2%room.size),strokes:null,verifiedBy:null})}
@@ -186,15 +214,19 @@ function resolveIncident(room,actor,team,phase,a){
 export function shelterApply(room,actor,a){
  const host=()=>check(actor.host,'ホストのみ操作できます');
  const running=()=>check(room.status==='running','ゲームが進行中ではありません');
- if(a.type==='start'){host();check(room.status==='lobby'&&Object.keys(room.players).length===room.teams*room.size,'全席の参加を確認してください');room.status='running';room.stageAt=room.startedAt=Date.now()}
+ if(a.type==='s-choose-role'){chooseRole(room,actor,a)}
+ else if(a.type==='start'){host();check(room.status==='lobby'&&Object.keys(room.players).length===room.teams*room.size,'全席の参加を確認してください');room.status='running';room.stageAt=room.startedAt=Date.now();if(room.pace==='team')for(const t of room.shelter)t.stageAt=room.startedAt}
+ else if(a.type==='s-team-next'){running();check(room.pace==='team'&&!actor.host&&own(room,actor.team,actor.seat),'チーム別進行モードの参加者のみ操作できます');check(!room.pauseAt,'先生が一時停止しています');advanceTeam(room,room.shelter[actor.team],a.stage);syncTeamStage(room)}
+ else if(a.type==='s-end-teams'){host();running();check(room.pace==='team'&&a.confirm===true,'終了の確認が必要です');for(const t of room.shelter)t.stage=5;syncTeamStage(room)}
+ else if(a.type==='next'&&room.pace==='team'){host();running();check(!room.pauseAt,'一時停止中です');const phase=room.stage,targets=room.shelter.filter(t=>t.stage===phase);check(targets.length&&targets.every(t=>a.confirm===true||shelterProgress(room,t.team,phase).done),'未解決の課題があります');for(const t of targets)advanceTeam(room,t,phase,a.confirm===true);syncTeamStage(room)}
  else if(a.type==='next'){host();running();check(a.confirm===true||room.shelter.every(t=>shelterProgress(room,t.team,room.stage).done),'未解決の課題があります');if(room.stage===4)room.status='reflection';else{room.stage++;room.stageAt=Date.now();room.pauseAt=null;room.extraSeconds=0}}
  else if(a.type==='finish'){host();check(room.status==='reflection','振り返りを開始してください');room.status='finished'}
- else if(a.type==='pause'){host();running();if(room.pauseAt===null)room.pauseAt=Date.now();else{room.stageAt+=Date.now()-room.pauseAt;room.pauseAt=null}}
- else if(a.type==='extend'){host();running();check(room.extraSeconds<600,'延長は最大10分です');room.extraSeconds+=60}
+ else if(a.type==='pause'){host();running();if(room.pauseAt===null)room.pauseAt=Date.now();else{const elapsed=Date.now()-room.pauseAt;room.stageAt+=elapsed;if(room.pace==='team')for(const t of room.shelter)if(t.stage<5)t.stageAt+=elapsed;room.pauseAt=null}}
+ else if(a.type==='extend'){host();running();if(room.pace==='team'){const ts=room.shelter.filter(t=>t.stage<5);check(ts.some(t=>t.extraSeconds<600),'延長は最大10分です');for(const t of ts)t.extraSeconds=Math.min(600,t.extraSeconds+60);syncTeamStage(room)}else{check(room.extraSeconds<600,'延長は最大10分です');room.extraSeconds+=60}}
  else if(a.type==='event'){host();running();launchIncident(room)}
  else {
   running();check(!actor.host&&own(room,actor.team,actor.seat),'参加者として操作してください');const team=room.shelter[actor.team],seat=actor.seat;
-  const stage=n=>check(room.stage>=n,'まだこのミッションは開始していません');
+  const current=teamStage(room,team);check(current<5,'チームのゲームは終了しました');const stage=n=>check(current>=n,'まだこのミッションは開始していません');
   const target=()=>check(own(room,actor.team,a.seat),'同じチームの席を選択してください');
   if(a.type==='s-link-support'){stage(0);
    const c=team.supportCases?.find(c=>c.seat===seat);check(c&&!c.resolved,'あなたの困りごとは解決済みです');
@@ -223,7 +255,8 @@ export function shelterApply(room,actor,a){
  room.revision++;return room;
 }
 export function shelterView(room,actor){
- const host=!!actor.host,shared=!!actor.shared;
- const teamView=t=>{const copy=clone(t);if(room.layoutVersion>=LAYOUT_VERSION&&room.stage>=4)copy.layoutPlan=layoutEvaluation(room,t);if(shared){delete copy.peerCodes;copy.supportCards=[]}else if(!host){delete copy.roles;delete copy.peerCodes;if(copy.supportCases){copy.supportCases=copy.supportCases.map(c=>c.seat===actor.seat||c.resolved||['reflection','finished'].includes(room.status)?c:{seat:c.seat,required:c.required,linkedCount:c.linked.length,resolved:false});copy.supportCards=copy.supportCards.filter(c=>c.owner===actor.seat).map(({target,...c})=>c)}}copy.picto=copy.picto.map(p=>({...p,label:host||shared||p.owner===actor.seat||p.verifiedBy!==null?p.label:undefined}));return copy};
- return {version:2,layoutVersion:room.layoutVersion||1,mode:'shelter',hybrid:!!room.hybrid,teamKeys:host?room.teamKeys:undefined,scenarioMode:room.scenarioMode||'standard',eventVariants:host?room.eventVariants:undefined,id:room.id,teams:room.teams,size:room.size,stage:room.stage,status:room.status,revision:room.revision,startedAt:room.startedAt,stageAt:room.stageAt,pauseAt:room.pauseAt,extraSeconds:room.extraSeconds,players:Object.values(room.players).map(({token,...p})=>p),actor:host?{host:true}:{seat:actor.seat,team:actor.team,name:actor.name,shared},resident:host?undefined:member(actor.seat,room),peerCode:host?undefined:peerCode(room,actor.seat),shelter:host?room.shelter.map(teamView):[teamView(room.shelter[actor.team])],missions:SHELTER_STAGES.map((_,s)=>room.shelter.map(t=>shelterProgress(room,t.team,s))),connections:room.connections,events:INCIDENTS.map((d,i)=>({stage:i,id:incidentDefinition(i,room.eventVariants?.[i]).id,title:incidentDefinition(i,room.eventVariants?.[i]).title,teams:(host?room.shelter:[room.shelter[actor.team]]).filter(t=>incidentFor(t,i)).map(t=>({team:t.team,resolved:!!incidentFor(t,i).resolved}))})).filter(e=>e.teams.length),log:host?room.log:room.log.filter(l=>l.text.startsWith('TEAM '+String.fromCharCode(65+actor.team)+'｜')),cards:[]};
+ const host=!!actor.host,shared=!!actor.shared,ownTeam=host?null:room.shelter[actor.team],current=host?room.stage:teamStage(room,ownTeam);
+ const roleChoices=room.status==='lobby'&&room.roleMode==='choice'&&!host&&!shared?ownTeam.roles.map((role,i)=>({role,name:RESIDENTS[role].name,age:RESIDENTS[role].age,language:RESIDENTS[role].language,available:!ownTeam.roleClaims[actor.team*room.size+i]||i===actor.seat%room.size,own:i===actor.seat%room.size})):undefined;
+ const teamView=t=>{const copy=clone(t);if(room.layoutVersion>=LAYOUT_VERSION&&teamStage(room,t)>=4)copy.layoutPlan=layoutEvaluation(room,t);if(shared){delete copy.peerCodes;copy.supportCards=[]}else if(!host){delete copy.roles;delete copy.roleClaims;delete copy.peerCodes;if(copy.supportCases){copy.supportCases=copy.supportCases.map(c=>c.seat===actor.seat||c.resolved||['reflection','finished'].includes(room.status)?c:{seat:c.seat,required:c.required,linkedCount:c.linked.length,resolved:false});copy.supportCards=room.status==='lobby'&&room.roleMode==='choice'?[]:copy.supportCards.filter(c=>c.owner===actor.seat).map(({target,...c})=>c)}}copy.picto=copy.picto.map(p=>({...p,label:host||shared||p.owner===actor.seat||p.verifiedBy!==null?p.label:undefined}));return copy};
+ return {version:2,pace:room.pace||'host',roleMode:room.roleMode||'auto',roleChoices,roleChosen:!!ownTeam?.roleClaims?.[actor.seat],teamStages:room.pace==='team'?room.shelter.map(t=>t.stage):undefined,layoutVersion:room.layoutVersion||1,mode:'shelter',hybrid:!!room.hybrid,teamKeys:host?room.teamKeys:undefined,scenarioMode:room.scenarioMode||'standard',eventVariants:host?room.eventVariants:undefined,id:room.id,teams:room.teams,size:room.size,stage:Math.min(current,4),status:!host&&room.pace==='team'&&current===5&&room.status==='running'?'reflection':room.status,revision:room.revision,startedAt:room.startedAt,stageAt:!host&&room.pace==='team'?ownTeam.stageAt:room.stageAt,pauseAt:room.pauseAt,extraSeconds:!host&&room.pace==='team'?ownTeam.extraSeconds:room.extraSeconds,players:Object.values(room.players).map(({token,...p})=>p),actor:host?{host:true}:{seat:actor.seat,team:actor.team,name:actor.name,shared},resident:host?undefined:member(actor.seat,room),peerCode:host?undefined:peerCode(room,actor.seat),shelter:host?room.shelter.map(teamView):[teamView(room.shelter[actor.team])],missions:SHELTER_STAGES.map((_,s)=>room.shelter.map(t=>shelterProgress(room,t.team,s))),connections:room.connections,events:INCIDENTS.map((d,i)=>({stage:i,id:incidentDefinition(i,room.eventVariants?.[i]).id,title:incidentDefinition(i,room.eventVariants?.[i]).title,teams:(host?room.shelter:[room.shelter[actor.team]]).filter(t=>incidentFor(t,i)).map(t=>({team:t.team,resolved:!!incidentFor(t,i).resolved}))})).filter(e=>e.teams.length),log:host?room.log:room.log.filter(l=>l.text.startsWith('TEAM '+String.fromCharCode(65+actor.team)+'｜')),cards:[]};
 }

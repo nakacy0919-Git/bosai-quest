@@ -1,6 +1,6 @@
 // Local-only review state. Uses the same authoritative rules and scoped views as the Worker.
-import {makeRoom,apply,view,actorFor,teamName,missionState,shortCode} from './engine.js?v=20261223m5';
-import {residentAt,ZONES,ZONE_CAPACITY,SHELTER_STAGES,incidentFor,LAYOUT_FACILITY_RULES} from './shelter.js?v=20261223m5';
+import {makeRoom,apply,view,actorFor,teamName,missionState,shortCode} from './engine.js?v=20261224teams';
+import {residentAt,ZONES,ZONE_CAPACITY,SHELTER_STAGES,incidentFor,LAYOUT_FACILITY_RULES} from './shelter.js?v=20261224teams';
 import {STAGES,scenario} from './data.js?v=20261222d';
 import {paperReceipt} from './picto-model.js?v=20261223b';
 export function reviewRoom(config={}){
@@ -45,6 +45,7 @@ export function demoMission(room){
   return;
  }
  for(const t of room.shelter){
+  if(room.pace==='team'&&t.stage!==room.stage)continue;
   const base=t.team*room.size,ss=Array.from({length:room.size},(_,i)=>base+i),other=s=>base+(s-base+1)%room.size;
   // Make up unfinished prerequisites as well, allowing recovery from an intentionally skipped mission.
   for(const card of t.supportCards.filter(c=>!c.used))act(card.target,{type:'s-link-support',code:card.code});
