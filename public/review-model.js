@@ -1,6 +1,6 @@
 // Local-only review state. Uses the same authoritative rules and scoped views as the Worker.
-import {makeRoom,apply,view,actorFor,teamName,missionState,shortCode} from './engine.js?v=20261224teams';
-import {residentAt,ZONES,ZONE_CAPACITY,SHELTER_STAGES,incidentFor,LAYOUT_FACILITY_RULES} from './shelter.js?v=20261224teams';
+import {makeRoom,apply,view,actorFor,teamName,missionState,shortCode} from './engine.js?v=20261224tutorial';
+import {residentAt,ZONES,ZONE_CAPACITY,SHELTER_STAGES,incidentFor,LAYOUT_FACILITY_RULES} from './shelter.js?v=20261224tutorial';
 import {STAGES,scenario} from './data.js?v=20261222d';
 import {paperReceipt} from './picto-model.js?v=20261223b';
 export function reviewRoom(config={}){
@@ -29,6 +29,7 @@ export function stageNames(room){return (room.mode==='shelter'?SHELTER_STAGES:ST
 // Synthetic inputs are explicitly marked as review data. No direct mutation of progress.
 export function demoMission(room){
  if(room.status==='lobby')apply(room,{host:true},{type:'start'});
+ if(room.status==='briefing')apply(room,{host:true},{type:'s-start-missions',confirm:true});
  if(room.status!=='running')throw Error('進行中のミッションがありません');
  const act=(s,a)=>apply(room,actorFor(room,'demo-seat-'+s),a);
  if(room.mode!=='shelter'){
@@ -92,6 +93,7 @@ export function jumpTo(room,target){
  const total=stageNames(room).length;
  if(!Number.isInteger(target)||target<0||target>total)throw Error('ミッションが不正です');
  if(room.status==='lobby')apply(room,{host:true},{type:'start'});
+ if(room.status==='briefing')apply(room,{host:true},{type:'s-start-missions',confirm:true});
  if(room.status!=='running'||room.stage>target)throw Error('前の章に戻るには新しいレビューを開始してください。');
  while(room.status==='running'&&room.stage<target){demoMission(room);apply(room,{host:true},{type:'next'})}
  if(target===total&&room.status==='running'){demoMission(room);apply(room,{host:true},{type:'next'})}

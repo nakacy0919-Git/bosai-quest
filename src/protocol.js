@@ -17,7 +17,7 @@ export async function handleMessage(io,session,raw){
  if(msg.type==='create'){
   if(room)throw Error('ルームは作成済みです');
   if(!validToken(msg.token))throw Error('ホストキーが不正');
-  room=makeRoom({id:io.id,teams:msg.teams,size:msg.size,pack:msg.pack??0,waves:msg.waves??1,mode:msg.mode??'classic',scenarioMode:msg.scenarioMode??'standard',hostToken:msg.token,hybrid:msg.hybrid===true,pace:msg.pace??'host',roleMode:msg.roleMode??'auto'});
+  room=makeRoom({id:io.id,teams:msg.teams,size:msg.size,pack:msg.pack??0,waves:msg.waves??1,mode:msg.mode??'classic',scenarioMode:msg.scenarioMode??'standard',hostToken:msg.token,hybrid:msg.hybrid===true,pace:msg.pace??'host',roleMode:msg.roleMode??'auto',tutorial:msg.tutorial===true});
   session.token=msg.token;await io.save(room);await io.attach(session);await io.broadcast(room);return;
  }
  if(!room)throw Error('ルームがありません');
