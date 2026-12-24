@@ -1,6 +1,6 @@
 // Local-only review state. Uses the same authoritative rules and scoped views as the Worker.
-import {makeRoom,apply,view,actorFor,teamName,missionState,shortCode} from './engine.js?v=20261224tutorial';
-import {residentAt,ZONES,ZONE_CAPACITY,SHELTER_STAGES,incidentFor,LAYOUT_FACILITY_RULES} from './shelter.js?v=20261224tutorial';
+import {makeRoom,apply,view,actorFor,teamName,missionState,shortCode} from './engine.js?v=20261224roles';
+import {residentAt,ZONES,ZONE_CAPACITY,SHELTER_STAGES,incidentFor,LAYOUT_FACILITY_RULES,compatibleMethods} from './shelter.js?v=20261224roles';
 import {STAGES,scenario} from './data.js?v=20261222d';
 import {paperReceipt} from './picto-model.js?v=20261223b';
 export function reviewRoom(config={}){
@@ -49,14 +49,14 @@ export function demoMission(room){
   if(room.pace==='team'&&t.stage!==room.stage)continue;
   const base=t.team*room.size,ss=Array.from({length:room.size},(_,i)=>base+i),other=s=>base+(s-base+1)%room.size;
   // Make up unfinished prerequisites as well, allowing recovery from an intentionally skipped mission.
-  for(const card of t.supportCards.filter(c=>!c.used))act(card.target,{type:'s-link-support',code:card.code});
+  for(const card of t.supportCards.filter(c=>!c.used)){if(room.rolePlay&&!card.offer?.accepted){if(!card.offer)act(card.owner,{type:'s-offer-support',id:card.id,seat:card.target,method:compatibleMethods(room,card.owner,card.target)[0]});act(card.target,{type:'s-accept-support',id:card.id,choice:card.title})}act(card.target,{type:'s-link-support',code:card.code})}
   if(room.stage>=1)for(let i=0;i<t.picto.length;i++){
    const p=t.picto[i];if(p.verifiedBy!==null)continue;
    if(!p.strokes)act(p.owner,{type:'s-draw',index:i,strokes:room.hybrid?paperReceipt():[[[18,20],[82,20],[82,80],[18,80],[18,20]],[[34,50],[66,50]]]});
    act(other(p.owner),{type:'s-guess',index:i,label:p.label});
   }
   if(room.stage>=2)for(const s of ss)if(!t.roster[s]?.confirmed){
-   act(other(s),{type:'s-roster',seat:s,fields:residentAt(room,s)});act(s,{type:'s-confirm-roster'});
+   act(other(s),{type:'s-roster',seat:s,fields:residentAt(room,s),method:compatibleMethods(room,other(s),s)[0]});act(s,{type:'s-confirm-roster'});
   }
   if(room.stage>=3){
    // Release nonessential unconfirmed allocations before meeting all confirmed needs.

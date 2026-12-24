@@ -1,4 +1,4 @@
-import {makeShelter,shelterApply,shelterView,releaseRole} from './shelter.js?v=20261224tutorial';
+import {makeShelter,shelterApply,shelterView,releaseRole} from './shelter.js?v=20261224roles';
 import {STAGES,scenario} from './data.js?v=20261222d';
 export const teamName=n=>String.fromCharCode(65+n);
 export const token=()=>crypto.randomUUID().replaceAll('-','');
@@ -19,11 +19,11 @@ export function joinAvailable(room,{team,name,playerToken}){
  return addPlayer(room,{seat:available[index],name:cleanName(name),playerToken});
 }
 export function publicRoomInfo(room){return {id:room.id,teams:room.teams,size:room.size,hybrid:!!room.hybrid,mode:room.mode==='shelter'?'shelter':'classic',status:room.status,available:Array.from({length:room.teams},(_,t)=>room.size-Object.values(room.players).filter(p=>p.team===t).length)}}
-export function makeRoom({id='REHEARSE',teams=5,size=5,hostToken=token(),rehearsal=false,pack=0,waves=1,mode='classic',scenarioMode='standard',hybrid=false,pace='host',roleMode='auto',tutorial=false}={}){
+export function makeRoom({id='REHEARSE',teams=5,size=5,hostToken=token(),rehearsal=false,pack=0,waves=1,mode='classic',scenarioMode='standard',hybrid=false,pace='host',roleMode='auto',tutorial=false,rolePlay=false}={}){
  if(!Number.isInteger(teams)||teams<2||teams>5||!Number.isInteger(size)||size<2||size>6)throw Error('人数設定が不正です');
  if(![0,1].includes(pack)||![1,2].includes(waves))throw Error('デッキ設定が不正です');if(waves===2)pack=0;
  const room={version:2,id,teams,size,pack,waves,plans:[],resolved:[],hostToken,stage:0,status:'lobby',players:{},cards:[],connections:[],log:[],revision:0,startedAt:null,stageAt:null,events:[],rehearsal};
- if(mode==='shelter'){if(!['host','team'].includes(pace)||!['auto','choice'].includes(roleMode))throw Error('進行・役割設定が不正です');room.hybrid=hybrid===true;room.tutorial=tutorial===true;room.tutorialReady=[];room.pace=pace;room.roleMode=room.hybrid?'auto':roleMode;if(room.hybrid)room.teamKeys=Array.from({length:teams},()=>shortCode(12));makeShelter(room,scenarioMode);if(rehearsal)for(let i=0;i<teams*size;i++)addPlayer(room,{seat:i,name:'Player '+(i+1),playerToken:'demo-seat-'+i});return room}
+ if(mode==='shelter'){if(!['host','team'].includes(pace)||!['auto','choice'].includes(roleMode))throw Error('進行・役割設定が不正です');room.hybrid=hybrid===true;room.tutorial=tutorial===true;room.rolePlay=rolePlay===true;room.tutorialReady=[];room.pace=pace;room.roleMode=room.hybrid?'auto':roleMode;if(room.hybrid)room.teamKeys=Array.from({length:teams},()=>shortCode(12));makeShelter(room,scenarioMode);if(rehearsal)for(let i=0;i<teams*size;i++)addPlayer(room,{seat:i,name:'Player '+(i+1),playerToken:'demo-seat-'+i});return room}
  if(mode!=='classic')throw Error('ゲーム形式が不正です');
  for(let stage=0;stage<STAGES.length;stage++){
   const used=new Set();

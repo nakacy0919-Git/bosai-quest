@@ -1,4 +1,4 @@
-import {RESIDENTS, residentAt} from './shelter.js?v=20261223m5';
+import {RESIDENTS, residentAt, roleInteraction} from './shelter.js?v=20261224roles';
 import {qrSvg} from './qr.js?v=20261222l';
 const E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const letter=n=>String.fromCharCode(65+n);
@@ -8,8 +8,8 @@ export function paperMarkup(state,onlyTeam=null){
  return state.shelter.filter(t=>onlyTeam===null||t.team===onlyTeam).map(t=>{
  const all=[];
  for(const c of t.supportCases){const r=residentAt(state,c.seat),owner='TEAM '+letter(t.team)+' · 席 '+(c.seat%state.size+1);
- all.push('<article class="paper-card resident"><header>✦ BOSAI QUEST <small>RESIDENT</small></header><div class="owner">'+owner+'</div><div class="role">'+art(r)+'<div><h2>'+E(r.name)+'</h2><small>'+E(r.age)+'歳 · '+E(r.language)+'</small></div></div><h3>困りごと · 支援 '+c.required+'枚</h3><p>'+E(c.problem)+'</p><h3>私の情報</h3><p>'+E(r.message)+'</p><p class="extra">'+E(r.rule)+'</p><p class="extra">家族：'+E(r.family)+'｜健康：'+E(r.health)+'<br>食事：'+E(r.diet)+'｜物資：'+E(r.need)+'</p><h3>できること</h3><p>'+E(r.skill)+'</p><footer>'+E(deck)+'</footer></article>');
- for(const x of t.supportCards.filter(x=>x.owner===c.seat))all.push('<article class="paper-card support"><header>✦ BOSAI QUEST <small>SUPPORT</small></header><div class="owner">'+owner+'</div><div class="support-emblem">✦</div><h2>'+E(x.title)+'</h2><p>'+E(x.detail)+'</p><h3>手がかり</h3><p>'+E(x.cue)+'</p><div class="paper-qr">'+qrSvg(x.code,'支援QR')+'</div><strong class="code">'+E(x.code)+'</strong><p class="extra center">仲間に説明してからQRを見せよう</p><footer>'+E(deck)+'</footer></article>');
+ all.push('<article class="paper-card resident"><header>✦ BOSAI QUEST <small>RESIDENT</small></header><div class="owner">'+owner+'</div><div class="role">'+art(r)+'<div><h2>'+E(r.name)+'</h2><small>'+E(r.age)+'歳 · '+E(r.language)+'</small></div></div><h3>困りごと · 支援 '+c.required+'枚</h3><p>'+E(c.problem)+'</p><h3>私の情報</h3><p>'+E(r.message)+'</p><p class="extra">'+E(state.rolePlay?roleInteraction(r).constraint:r.rule)+'</p><p class="extra">家族：'+E(r.family)+'｜健康：'+E(r.health)+'<br>食事：'+E(r.diet)+'｜物資：'+E(r.need)+'</p><h3>できること</h3><p>'+E(r.skill)+'</p><footer>'+E(deck)+'</footer></article>');
+ for(const x of t.supportCards.filter(x=>x.owner===c.seat))all.push('<article class="paper-card support"><header>✦ BOSAI QUEST <small>SUPPORT</small></header><div class="owner">'+owner+'</div><div class="support-emblem">✦</div><h2>'+E(x.title)+'</h2><p>'+E(x.detail)+'</p><h3>手がかり</h3><p>'+E(x.cue)+'</p><div class="paper-qr">'+qrSvg(x.code,'支援QR')+'</div><strong class="code">'+E(x.code)+'</strong><p class="extra center">'+(state.rolePlay?'共有端末で支援を提案し、相手が理解確認した後にQRを提示':'仲間に説明してからQRを見せよう')+'</p><footer>'+E(deck)+'</footer></article>');
  }
  let pages='';for(let i=0;i<all.length;i+=4)pages+='<section class="paper-page"><h1>BOSAI QUEST <span>TEAM '+letter(t.team)+' · '+E(deck)+'</span></h1><div class="paper-grid">'+all.slice(i,i+4).join('')+'</div><div class="sheet-note">切り取り線でカットし、TEAM・席番号が一致する参加者へ配布。住民カード1枚＋支援カード。 '+(Math.floor(i/4)+1)+' / '+Math.ceil(all.length/4)+'</div></section>';return pages
  }).join('');
