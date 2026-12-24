@@ -21,6 +21,7 @@ export function practiceAction(p,action){
  if(p.done.includes(p.lesson))return false;
  const expected=sequences[p.lesson][p.step];
  if(expected!==action){p.note='もう一度、上の説明とカードの内容を確認しよう。';return false}
+ if(action==='draw'&&!p.strokes.length)p.strokes=[[[112,20],[122,108],[198,108],[208,20],[112,20]],[[120,60],[140,55],[160,60],[180,55],[200,60]]];
  p.step++;p.note='';
  if(p.step===sequences[p.lesson].length)p.done.push(p.lesson);
  return true;
@@ -34,7 +35,7 @@ function visual(p,state){
  const n=p.lesson,k=p.step,done=p.done.includes(n),enabled=a=>!done&&sequences[n][k]===a,btn=(a,l,c='')=>b(a,l,c,!enabled(a));
  if(n===0){const me=state.resident;return '<div class="practice-role">'+sample('参加登録名','<strong>'+E(state.actor.name||'参加者')+'</strong>')+arrow+sample('ゲーム内の役割', '<strong>'+(state.hybrid?'紙カードの住民':E(me?.name||'架空の住民'))+'</strong><p>'+ (state.hybrid?'配布された役割カードを確認':E(me?.language||'')+' · '+E(me?.age||'')+'歳')+'</p>','gold')+'</div>'+(k&&me&&!state.hybrid?sample('あなたの役割カード','<strong>'+E(me.name)+'</strong><p>'+E(me.message)+'</p><p>'+E(me.rule)+'</p><p>必要物資：'+E(me.need)+'</p>'):'')+hint('本編では下のメニューから「役割」をいつでも確認できます。')+'<div class="practice-nav">'+btn('role','♙<br>役割','active')+'<span>▥<br>進捗</span><span>◆<br>ミッション</span><span>✚<br>支援</span></div>'}
  if(n===1){return '<div class="practice-pair">'+sample('困りごと（練習）','<strong>日本語の案内が読めない</strong><div class="practice-slot">'+(k>=3?'✓ 支援カード接続済み':'+ 支援カード')+'</div>')+arrow+sample('仲間の支援カード','<strong>絵や身振りで案内</strong>'+(k>=1?'<div class="practice-qr" aria-label="練習用QRイメージ">▦</div>':'')+btn('show',state.hybrid?'紙カードのQRを見る':'支援 → QRを表示','outline'))+'</div>'+hint(k===0?'まず仲間が持つ支援カードを見てみよう。':k===1?'困りごとを持つ側のミッション画面からQRを読み取ろう。':'支援の内容を確認して接続しよう。')+btn('scan','▣ 支援QRを読み取る（練習）','primary')+btn('connect','内容を確認して接続','gold')+'<small>練習ではカメラを使いません。本編では仲間のQRを読み取るか、コードを入力します。</small>'}
- if(n===2){return sample('練習のお題：飲料水','<canvas class="practice-canvas" width="320" height="130" aria-label="指で水を表す絵を描く"></canvas>'+hint(state.hybrid?'本編では紙に描きます。ここでは画面で練習できます。':'絵を指で描いてみよう。')+btn('draw','見本の絵で練習する','outline')+btn('share',state.hybrid?'紙の絵を見せた':'班に共有する','primary'))+sample('仲間の画面：絵の意味を確認', '<div class="practice-choices">'+btn('meaning','飲料水','outline')+b('wrong','受付','outline',!enabled('meaning'))+b('wrong','充電場所','outline',!enabled('meaning'))+'</div>')}
+ if(n===2){return sample('練習のお題：飲料水','<canvas class="practice-canvas" width="320" height="130" aria-label="指で水を表す絵を描く"></canvas>'+hint(state.hybrid?'本編では紙に描きます。ここでは画面で練習できます。':'絵を指で描いてみよう。')+btn('draw','見本の絵で練習する','outline')+btn('share',state.hybrid?'紙の絵を見せた':'班に共有する','primary'))+sample('仲間の画面：絵の意味を確認', (k>=2?'<canvas class="practice-canvas practice-canvas-preview" width="320" height="130" aria-label="共有された絵の見本"></canvas>':'<small>絵を共有すると、ここに仲間が見る絵が表示されます。</small>')+'<div class="practice-choices">'+btn('meaning','飲料水','outline')+b('wrong','受付','outline',!enabled('meaning'))+b('wrong','充電場所','outline',!enabled('meaning'))+'</div>')}
  if(n===3){return '<div class="practice-pair">'+sample('仲間に質問','<strong>「必要な物資は？」</strong><p>「毛布が必要です」</p>')+arrow+sample('住民名簿（練習）','<b>必要物資</b><div class="practice-slot">'+(k>=2?'毛布':'未入力')+'</div>')+'</div>'+btn('roster','聞き取り入力','outline')+'<div class="practice-choices">'+btn('need','毛布','outline')+b('wrong','充電器','outline',!enabled('need'))+'</div>'+btn('request','本人確認を依頼','primary')+btn('confirm','本人確認：内容が合っています','gold')}
  if(n===4){return '<div class="practice-pair">'+sample('在庫','<strong>毛布</strong><p>在庫：'+(k>=3?'1':'2')+'個</p>'+btn('supply','毛布を選ぶ','outline'))+arrow+sample('住民名簿','<strong>毛布が必要な住民</strong>'+btn('recipient','この住民を選ぶ','outline'))+'</div>'+btn('deliver','配布する','primary')+btn('receive','本人：受領確認','gold')+hint('物資を渡す側と受け取る側、それぞれの確認が必要です。')}
  return sample('住民名簿・物資資料','<strong>静かな場所で休みたい住民</strong><p>配布物資：確認済み</p>'+btn('resident','住民を選ぶ','outline'))+'<div class="practice-floor"><div class="practice-room">'+btn('entrance',k>=4?'✓ 受付':'入口側','outline')+'</div><div class="practice-aisle">通路<br>配置不可</div><div class="practice-room quiet">'+btn('zone',k>=2?'✓ 住民配置済み':'静養','outline')+'</div></div>'+btn('facility','設備：受付を選ぶ','outline')+btn('agree','自分の生活場所に合意する','primary')+hint('通路には置けません。本編では6種類の設備・案内・物資と全員の合意を確認します。')
@@ -50,11 +51,11 @@ export function renderBriefing(state,p){
 }
 // Practice canvas is isolated; strokes persist across state broadcasts.
 export function bindPracticeCanvas(root,p,onDone){
- const c=root.querySelector('.practice-canvas');if(!c||!p)return;const ctx=c.getContext('2d');if(!ctx)return;
- function paint(){ctx.clearRect(0,0,c.width,c.height);ctx.strokeStyle='#245a4b';ctx.lineWidth=4;ctx.lineCap='round';ctx.lineJoin='round';for(const line of p.strokes){ctx.beginPath();line.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));if(line.length===1)ctx.lineTo(line[0][0]+1,line[0][1]+1);ctx.stroke()}}
- paint();if(p.lesson!==2||p.step!==0||p.done.includes(2))return;
+ const canvases=[...root.querySelectorAll('.practice-canvas')];const c=canvases[0];if(!c||!p)return;
+ function paint(){for(const canvas of canvases){const ctx=canvas.getContext('2d');if(!ctx)continue;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.strokeStyle='#245a4b';ctx.lineWidth=4;ctx.lineCap='round';ctx.lineJoin='round';for(const line of p.strokes){ctx.beginPath();line.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));if(line.length===1)ctx.lineTo(line[0][0]+1,line[0][1]+1);ctx.stroke()}}}
+ paint();if(p.lesson!==2||p.step>1||p.done.includes(2))return;
  let pointer=null;const point=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)/r.width*c.width,(e.clientY-r.top)/r.height*c.height]};
  c.addEventListener('pointerdown',e=>{if(pointer!==null||e.button!==0)return;e.preventDefault();pointer=e.pointerId;c.setPointerCapture?.(pointer);p.strokes.push([point(e)]);paint()});
  c.addEventListener('pointermove',e=>{if(e.pointerId===pointer){p.strokes.at(-1).push(point(e));paint()}});
- const finish=e=>{if(e.pointerId===pointer){pointer=null;onDone()}};c.addEventListener('pointerup',finish);c.addEventListener('pointercancel',finish)
+ const finish=e=>{if(e.pointerId===pointer){pointer=null;if(p.step===0)onDone()}};c.addEventListener('pointerup',finish);c.addEventListener('pointercancel',finish)
 }

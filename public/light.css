@@ -695,7 +695,7 @@ dialog:has(.join-wizard){width:min(540px,calc(100% - 24px));max-height:92dvh;pad
 .practice-slot{min-height:32px;padding:6px;border:1px dashed #b4a16b;border-radius:6px;font-size:12px;color:#715a30}
 .practice-qr{font-size:40px;line-height:1;text-align:center;color:#16392e;border:1px solid #ccc;background:#fff;align-self:center;padding:5px}
 .practice-demo .practice-control{width:100%;font-size:13px;min-height:42px;white-space:normal}
-.practice-control:not(:disabled):not([data-choice="wrong"]){box-shadow:0 0 0 2px #e2ba55,0 3px 10px #ad813b24}
+.practice-demo .practice-control:not(:disabled):not([data-choice="wrong"]),.practice-nav .practice-control:not(:disabled){box-shadow:0 0 0 2px #e2ba55,0 3px 10px #ad813b24}
 .practice-control:disabled{opacity:.53;box-shadow:none}
 .practice-prompt{font-size:12px;margin:0;color:#3b594b;line-height:1.45}
 .practice-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;border:1px solid #c9d1c6;border-radius:10px;padding:4px;background:#fff}
@@ -713,3 +713,5 @@ dialog:has(.join-wizard){width:min(540px,calc(100% - 24px));max-height:92dvh;pad
 .briefing-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.briefing-actions p{flex-basis:100%;margin:0}.briefing-actions button{flex:1}.team-help-next{width:100%;margin-top:8px;font-size:12px}
 @media(max-width:600px){.practice-shell{border-radius:12px;gap:5px}.practice-heading{padding:10px 10px 4px}.practice-progress{padding:0 10px 3px}.practice-content{padding:0 10px 9px;gap:7px}.practice-purpose p,.practice-instructions ol{font-size:13px}.practice-purpose{padding:8px 9px}.practice-demo{padding:8px;gap:6px}.practice-sample{padding:7px}.practice-sample strong{font-size:13px}.practice-footer{padding:8px 10px}.practice-count{font-size:11px}.briefing-intro{grid-template-columns:1fr}.briefing-intro strong{text-align:left}.briefing-actions button{flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){.practice-control{transition:none}}
+
+.practice-canvas-preview{height:65px;cursor:default;touch-action:auto}.practice-demo .practice-control:disabled{opacity:.55}
