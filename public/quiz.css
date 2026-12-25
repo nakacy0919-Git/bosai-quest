@@ -33,15 +33,15 @@
    The original dark surfaces remain a fallback while the images load. */
 #quiz.theater-theme{
  background-color:#0c1d2c;
- background-image:linear-gradient(105deg,rgba(6,16,29,.74),rgba(9,26,40,.44) 48%,rgba(7,18,32,.66)),linear-gradient(0deg,rgba(5,16,31,.64),transparent 68%),url("./assets/discovery-classroom-bg.webp");
+ background-image:linear-gradient(105deg,rgba(6,16,29,.48),rgba(9,26,40,.24) 48%,rgba(7,18,32,.45)),linear-gradient(0deg,rgba(5,16,31,.45),transparent 68%),url("./assets/discovery-classroom-bg.webp");
  background-size:cover;
  background-position:center 45%;
  background-attachment:fixed;
 }
 .theater-theme .topbar{background:rgba(7,19,31,.76);backdrop-filter:blur(8px)}
 .theater-hud{text-shadow:0 2px 8px #000c}
-.theater-prompt{background:linear-gradient(135deg,rgba(13,33,54,.87),rgba(14,35,52,.69));border-color:#b9d9ef55;box-shadow:0 12px 32px #040e1c8c;backdrop-filter:blur(2px)}
-.theater .answer,.duel-theme .answer{background:linear-gradient(145deg,color-mix(in srgb,var(--card) 87%,transparent),color-mix(in srgb,color-mix(in srgb,var(--card) 65%,#0b172b) 91%,transparent));text-shadow:0 1px 4px #04101b9e}
+.theater-prompt{background:linear-gradient(135deg,rgba(13,33,54,.77),rgba(14,35,52,.59));border-color:#b9d9ef55;box-shadow:0 12px 32px #040e1c8c;backdrop-filter:blur(2px)}
+.theater .answer,.duel-theme .answer{background:linear-gradient(145deg,color-mix(in srgb,var(--card) 80%,transparent),color-mix(in srgb,color-mix(in srgb,var(--card) 65%,#0b172b) 86%,transparent));text-shadow:0 1px 4px #04101b9e}
 .theater .answer:hover:not(:disabled),.theater .answer.chosen,.duel-theme .answer:hover:not(:disabled){background:linear-gradient(145deg,color-mix(in srgb,var(--card) 79%,#ffffff),var(--card))}
 .theater-votes{padding:6px 9px;background:#0a182e99;border-radius:10px}
 .theater-reveal{background:radial-gradient(ellipse at 50% 0,#3c695ac9,transparent 65%),linear-gradient(155deg,#132f3de8,#172b40dc)}
@@ -49,15 +49,15 @@
 /* A single continuous overhead shelter scene under the two opposing players.
    Rotate the backdrop in portrait so the whole table scene follows the device. */
 #quiz.duel-theme{position:relative;background:#09172a!important;isolation:isolate}
-#quiz.duel-theme:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(135deg,rgba(8,21,34,.40),rgba(8,22,37,.50)),url("./assets/discovery-tabletop-bg.webp");background-position:center;background-size:cover;background-repeat:no-repeat;z-index:-1}
+#quiz.duel-theme:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(135deg,rgba(8,21,34,.24),rgba(8,22,37,.33)),url("./assets/discovery-tabletop-bg.webp");background-position:center;background-size:cover;background-repeat:no-repeat;z-index:-1}
 .duel-table{background:transparent}
-.duel-pane{background:linear-gradient(155deg,rgba(13,31,57,.59),rgba(12,25,45,.39));text-shadow:0 2px 8px #06101ce6}
-.duel-pane.seat-0{background:linear-gradient(155deg,rgba(11,53,48,.60),rgba(9,33,37,.38))}
+.duel-pane{background:linear-gradient(155deg,rgba(13,31,57,.47),rgba(12,25,45,.28));text-shadow:0 2px 8px #06101ce6}
+.duel-pane.seat-0{background:linear-gradient(155deg,rgba(11,53,48,.48),rgba(9,33,37,.28))}
 .duel-hud{padding:5px 8px;background:#071b2b99;border:1px solid #a4c5df30;border-radius:10px}
 .duel-topic{display:table;align-self:flex-start;padding:4px 8px;background:#0b2334c4;border-radius:7px}
 .duel-quiz h2{padding:8px 10px;background:#0b1a2dc2;border:1px solid #b8d0e34d;border-radius:10px}
-.duel-center{background:linear-gradient(165deg,#102b43b0,#0c1a2d7a);border:1px solid #bed0e32b;border-radius:14px}
-.seat-0 .duel-center{background:linear-gradient(165deg,#123c3db2,#0c252e7a)}
+.duel-center{background:linear-gradient(165deg,#102b4390,#0c1a2d63);border:1px solid #bed0e32b;border-radius:14px}
+.seat-0 .duel-center{background:linear-gradient(165deg,#123c3d90,#0c252e63)}
 .duel-feedback{background:linear-gradient(135deg,#51452de8,#263d44e0)}
 .duel-correct{background:radial-gradient(ellipse at 50% 0,#317460e8,#183c42e9 75%)}
 .duel-divider{background:#071323e8}
