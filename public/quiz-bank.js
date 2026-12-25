@@ -1,6 +1,8 @@
 // Original learning questions. Each Japanese reading is authored, not guessed.
 // Media may later be added as {src:"./images/...", alt:"...", stage:"question"|"review"}.
+import {EXTRA_ROWS,EXTRA_SOURCES} from "./quiz-bank-extra.js";
 export const SOURCES={
+ ...EXTRA_SOURCES,
  earthquake:{name:'気象庁｜地震について',url:'https://www.jma.go.jp/jma/kishou/know/faq/faq7.html'},
  tsunami:{name:'気象庁｜津波から身を守るために',url:'https://www.jma.go.jp/jma/kishou/know/jishin/tsunami_bosai/'},
  fire:{name:'消防庁｜火災からの避難',url:'https://www.fdma.go.jp/relocation/e-college/cat65/cat64/cat49/7-4.html'},
@@ -89,7 +91,7 @@ const rows=[
 ['support','advanced','language','{食事|しょくじ}の{案内|あんない}に「{宗教対応食|しゅうきょうたいおうしょく}」とだけ{書|か}いてある。{改善|かいぜん}するなら？',['{説明|せつめい}をもっと{曖昧|あいまい}にする','{食|た}べられるか{運営者|うんえいしゃ}だけで{決|き}める','{本人|ほんにん}にしらせない','{原材料|げんざいりょう}や{調理|ちょうり}に{関|かん}する{情報|じょうほう}を{示|しめ}し、{本人|ほんにん}が{選|えら}べるようにする'],3,'{一|ひと}つの{表示|ひょうじ}で{全|すべ}ての{人|ひと}の{条件|じょうけん}を{満|み}たすとは{限|かぎ}らない。{選択|せんたく}できる{情報|じょうほう}を{届|とど}ける。'],
 ['support','advanced','welfare','{物資|ぶっし}が{届|とど}いたが、{日本語|にほんご}の{掲示|けいじ}を{読|よ}めない{人|ひと}は{配布|はいふ}に{気|き}づかない。どうする？',['{掲示|けいじ}だけのままにする','{掲示|けいじ}をなくす','{絵|え}・{多言語|たげんご}・{個別|こべつ}の{案内|あんない}で{配布情報|はいふじょうほう}を{届|とど}け、{届|とど}いたか{確認|かくにん}する','{日本語|にほんご}を{学|まな}ぶまで{配|くば}らない'],2,'{情報|じょうほう}の{格差|かくさ}によって{必要|ひつよう}な{支援|しえん}を{受|う}けられないことを{防|ふせ}ぐ。']
 ];
-export const BANK=rows.map(([topic,level,source,prompt,choices,correct,explanation,media],i)=>Object.freeze({id:'bq'+String(i+1).padStart(3,'0'),topic,level,source,prompt,choices,correct,explanation,...(media?{media}:{})}));
+export const BANK=[...rows,...EXTRA_ROWS].map(([topic,level,source,prompt,choices,correct,explanation,media],i)=>Object.freeze({id:'bq'+String(i+1).padStart(3,'0'),topic,level,source,prompt,choices,correct,explanation,...(media?{media}:{})}));
 export const byId=Object.fromEntries(BANK.map(q=>[q.id,q]));
 export const plain=s=>String(s).replace(/\{([^{}|]+)\|[^{}|]+\}/g,'$1');
 export function rubyParts(s){return String(s).split(/(\{[^{}|]+\|[^{}|]+\})/g).filter(Boolean).map(part=>{const m=part.match(/^\{([^{}|]+)\|([^{}|]+)\}$/);return m?{text:m[1],reading:m[2]}:{text:part}})}

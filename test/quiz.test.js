@@ -5,9 +5,9 @@ import {makeQuiz,quizSettings,actor,joinQuiz,quizAction,quizView,refreshQuiz} fr
 import {handleQuiz} from '../src/quiz-protocol.js';
 const all=TOPICS.map(t=>t.id),settings={level:'mixed',topics:all,count:10,duration:180},host='h'.repeat(48),p1='a'.repeat(48),p2='b'.repeat(48);
 function fixture(overrides={}){const r=makeQuiz('01234567',host,{...settings,...overrides},0,()=>.42);joinQuiz(r,p1,'A');joinQuiz(r,p2,'B');return r}
-test('60 distinct questions, six topics and two levels balanced, four unique choices, valid sources and all kanji annotated',()=>{
- assert.equal(BANK.length,60);assert.equal(new Set(BANK.map(q=>q.id)).size,60);assert.equal(new Set(BANK.map(q=>plain(q.prompt))).size,60);
- for(const t of TOPICS)for(const l of LEVELS)assert.equal(pool(l.id,[t.id]).length,5);
+test('120 distinct questions, six topics and two levels balanced, four unique choices, valid sources and all kanji annotated',()=>{
+ assert.equal(BANK.length,120);assert.equal(new Set(BANK.map(q=>q.id)).size,120);assert.equal(new Set(BANK.map(q=>plain(q.prompt))).size,120);
+ for(const t of TOPICS)for(const l of LEVELS)assert.equal(pool(l.id,[t.id]).length,10);
  for(const q of BANK){assert.equal(q.choices.length,4);assert.equal(new Set(q.choices).size,4);assert(q.correct>=0&&q.correct<=3);assert.match(SOURCES[q.source].url,/^https:\/\//);for(const s of [q.prompt,...q.choices,q.explanation]){assert(!rubyParts(s).some(p=>!p.reading&&/\p{Script=Han}/u.test(p.text)),q.id+' '+s);assert(!/[{}|]/.test(plain(s)),q.id)}}
 });
 test('filtered decks are unique, balanced across requested topics/levels, shuffle options while keeping correct answer',()=>{
@@ -32,7 +32,7 @@ test('all players finish independently and score equally for equal accuracy',()=
  assert.equal(r.phase,'finished');assert.deepEqual(quizView(r,h,10).players.map(x=>x.score),[500,500]);assert.equal(quizView(r,actor(r,p1),10).review.length,5);
 });
 test('validation, capacity, name duplication, lobby-only removal and revocation',()=>{
- assert.throws(()=>quizSettings({...settings,count:61}));assert.throws(()=>quizSettings({...settings,topics:['unknown']}));assert.throws(()=>quizSettings({...settings,topics:['prepare','prepare']}));assert.throws(()=>quizSettings({...settings,duration:-1}));
+ assert.throws(()=>quizSettings({...settings,count:121}));assert.throws(()=>quizSettings({...settings,topics:['unknown']}));assert.throws(()=>quizSettings({...settings,topics:['prepare','prepare']}));assert.throws(()=>quizSettings({...settings,duration:-1}));
  const r=fixture();assert.throws(()=>joinQuiz(r,'c','A'));assert.throws(()=>joinQuiz(r,host,'fake'));for(let i=2;i<40;i++)joinQuiz(r,'t'+i,'player'+i);assert.throws(()=>joinQuiz(r,'new','new'));
  quizAction(r,actor(r,host),{type:'remove',slot:0});assert.throws(()=>actor(r,p1));joinQuiz(r,'new','new');quizAction(r,actor(r,host),{type:'start'});assert.throws(()=>joinQuiz(r,'late','late'));assert.throws(()=>quizAction(r,actor(r,host),{type:'remove',slot:1}));
 });

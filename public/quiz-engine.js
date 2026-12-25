@@ -1,10 +1,10 @@
-import {BANK,byId,TOPICS,deckFor,pool} from './quiz-bank.js';
+import {BANK,byId,TOPICS,deckFor,pool} from './quiz-bank.js?v=20261225face';
 export const LEVEL_IDS=['basic','advanced','mixed'];
 export const MAX_PLAYERS=40;
 export function quizSettings(input={}){
  const {level,topics,count,duration}=input;
  if(!LEVEL_IDS.includes(level)||!Array.isArray(topics)||!topics.length||topics.length>TOPICS.length||new Set(topics).size!==topics.length||topics.some(id=>!TOPICS.some(t=>t.id===id)))throw Error('出題範囲を確認してください');
- if(!Number.isInteger(count)||count<1||count>60||count>pool(level,topics).length)throw Error('問題数を確認してください');
+ if(!Number.isInteger(count)||count<1||count>BANK.length||count>pool(level,topics).length)throw Error('問題数を確認してください');
  if(!Number.isInteger(duration)||duration<0||duration>1200||duration!==0&&duration<60)throw Error('制限時間を確認してください');
  return {level,topics:[...topics],count,duration};
 }
