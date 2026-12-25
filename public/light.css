@@ -729,3 +729,7 @@ dialog:has(.join-wizard){width:min(540px,calc(100% - 24px));max-height:92dvh;pad
 .role-incoming{border:2px solid #2d7861;background:#edf7ee}.role-incoming h3{margin:0 0 8px;color:#24654f}.role-incoming-card{border-top:1px solid #bccfc1;padding:9px 0;display:grid;gap:6px}.role-incoming-card small{color:#4d6a5d}.role-incoming-card p{margin:0;font-size:13px}.role-answers{display:grid;gap:6px}.role-answers button{white-space:normal;min-height:44px}.role-offer-status{font-weight:700;font-size:12px;background:#efe3bf;border-radius:7px;padding:7px;color:#785d24;margin:5px 0}
 @media(max-width:600px){.role-constraint.compact{padding:8px 9px;gap:4px}.role-constraint-title{font-size:13px}.role-constraint p{font-size:12px}.role-talk-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.role-choice-options label{font-size:13px}}
 .role-notice-count{background:#b5752b;border-radius:50%;padding:2px 5px;color:#fff;font-size:10px;display:inline!important}
+/* BOSAI DISCOVERY is a fourth entry, visibly distinct from session roles. */
+.title-menu .discovery-option{display:grid;text-decoration:none;text-align:left;cursor:pointer;border-color:#b9dec3;background:linear-gradient(110deg,#dcebd6,#e8f1dd);color:#254e37}
+.title-menu .discovery-option:hover{filter:brightness(1.05)}
+.title-menu .discovery-option .title-menu-icon{background:#c4dec5;color:#24533a}
