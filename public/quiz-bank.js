@@ -1,8 +1,11 @@
 // Original learning questions. Each Japanese reading is authored, not guessed.
 // Media may later be added as {src:"./images/...", alt:"...", stage:"question"|"review"}.
 import {EXTRA_ROWS,EXTRA_SOURCES} from "./quiz-bank-extra.js";
+import {LEARNING_ROWS,LEARNING_SOURCES,LEARNING_TRANSLATIONS,LANGUAGES} from "./quiz-bank-learning.js?v=20261226learning";
+export {LANGUAGES};
 export const SOURCES={
  ...EXTRA_SOURCES,
+ ...LEARNING_SOURCES,
  earthquake:{name:'気象庁｜地震について',url:'https://www.jma.go.jp/jma/kishou/know/faq/faq7.html'},
  tsunami:{name:'気象庁｜津波から身を守るために',url:'https://www.jma.go.jp/jma/kishou/know/jishin/tsunami_bosai/'},
  fire:{name:'消防庁｜火災からの避難',url:'https://www.fdma.go.jp/relocation/e-college/cat65/cat64/cat49/7-4.html'},
@@ -26,7 +29,10 @@ export const TOPICS=[
  {id:'weather',label:'{大雨|おおあめ}・{台風|たいふう}・{避難|ひなん}',icon:'☂',desc:'{危険|きけん}を{知|し}り、{早|はや}めに{行動|こうどう}'},
  {id:'communication',label:'{情報|じょうほう}・{多文化共生|たぶんかきょうせい}',icon:'◎',desc:'{言葉|ことば}・{文化|ぶんか}の{違|ちが}いを{越|こ}える'},
  {id:'shelter',label:'{避難所|ひなんじょ}・{共|とも}に{暮|く}らす',icon:'⌂',desc:'{誰|だれ}も{取|と}り{残|のこ}さない{環境|かんきょう}'},
- {id:'support',label:'{物資|ぶっし}・{食事|しょくじ}・{支援|しえん}',icon:'✚',desc:'{一人|ひとり}ひとりに{必要|ひつよう}なものを{届|とど}ける'}
+ {id:'support',label:'{物資|ぶっし}・{食事|しょくじ}・{支援|しえん}',icon:'✚',desc:'{一人|ひとり}ひとりに{必要|ひつよう}なものを{届|とど}ける'},
+ {id:'maps',label:'{地図|ちず}・{標識|ひょうしき}・{避難経路|ひなんけいろ}',icon:'◇',desc:'{地図|ちず}とピクトグラムを{読|よ}み{取|と}る'},
+ {id:'health',label:'{健康|けんこう}・{衛生|えいせい}',icon:'✚',desc:'{避難生活|ひなんせいかつ}で{体|からだ}と{心|こころ}を{守|まも}る'},
+ {id:'recovery',label:'{復旧|ふっきゅう}・{地域|ちいき}の{支|ささ}え{合|あ}い',icon:'↗',desc:'{災害|さいがい}の{後|あと}も{共|とも}に{暮|く}らす'}
 ];
 export const LEVELS=[{id:'basic',label:'{基礎|きそ}',desc:'{知|し}っておきたい{共通|きょうつう}の{知識|ちしき}'},{id:'advanced',label:'{発展|はってん}',desc:'{場面|ばめん}から{考|かんが}える{判断|はんだん}・{助|たす}け{合|あ}い'}];
 const rows=[
@@ -91,14 +97,24 @@ const rows=[
 ['support','advanced','language','{食事|しょくじ}の{案内|あんない}に「{宗教対応食|しゅうきょうたいおうしょく}」とだけ{書|か}いてある。{改善|かいぜん}するなら？',['{説明|せつめい}をもっと{曖昧|あいまい}にする','{食|た}べられるか{運営者|うんえいしゃ}だけで{決|き}める','{本人|ほんにん}にしらせない','{原材料|げんざいりょう}や{調理|ちょうり}に{関|かん}する{情報|じょうほう}を{示|しめ}し、{本人|ほんにん}が{選|えら}べるようにする'],3,'{一|ひと}つの{表示|ひょうじ}で{全|すべ}ての{人|ひと}の{条件|じょうけん}を{満|み}たすとは{限|かぎ}らない。{選択|せんたく}できる{情報|じょうほう}を{届|とど}ける。'],
 ['support','advanced','welfare','{物資|ぶっし}が{届|とど}いたが、{日本語|にほんご}の{掲示|けいじ}を{読|よ}めない{人|ひと}は{配布|はいふ}に{気|き}づかない。どうする？',['{掲示|けいじ}だけのままにする','{掲示|けいじ}をなくす','{絵|え}・{多言語|たげんご}・{個別|こべつ}の{案内|あんない}で{配布情報|はいふじょうほう}を{届|とど}け、{届|とど}いたか{確認|かくにん}する','{日本語|にほんご}を{学|まな}ぶまで{配|くば}らない'],2,'{情報|じょうほう}の{格差|かくさ}によって{必要|ひつよう}な{支援|しえん}を{受|う}けられないことを{防|ふせ}ぐ。']
 ];
-export const BANK=[...rows,...EXTRA_ROWS].map(([topic,level,source,prompt,choices,correct,explanation,media],i)=>Object.freeze({id:'bq'+String(i+1).padStart(3,'0'),topic,level,source,prompt,choices,correct,explanation,...(media?{media}:{})}));
+export const BANK=[...rows,...EXTRA_ROWS,...LEARNING_ROWS].map(([topic,level,source,prompt,choices,correct,explanation,media],i)=>Object.freeze({id:'bq'+String(i+1).padStart(3,'0'),topic,level,source,prompt,choices,correct,explanation,...(media?{media}:{})}));
 export const byId=Object.fromEntries(BANK.map(q=>[q.id,q]));
+// Existing IDs remain unchanged. New multilingual records occupy the tail of the bank.
+const TRANSLATIONS=Object.fromEntries(BANK.slice(-LEARNING_TRANSLATIONS.length).map((q,i)=>[q.id,LEARNING_TRANSLATIONS[i]]));
+export const MULTILINGUAL_COUNT=Object.keys(TRANSLATIONS).length;
+export const hasTranslation=id=>Boolean(TRANSLATIONS[id]);
+export function localizeQuestion(q,lang='ja'){
+ if(!q||lang==='ja')return q;
+ const t=TRANSLATIONS[q.id]?.[lang],base=byId[q.id];
+ if(!t||!base)return {...q,untranslated:true};
+ return {...q,prompt:t.prompt,choices:q.choices.map(c=>t.choices[base.choices.indexOf(c)]??c),...(Object.hasOwn(q,'explanation')?{explanation:t.explanation}:{})};
+}
 export const plain=s=>String(s).replace(/\{([^{}|]+)\|[^{}|]+\}/g,'$1');
 export function rubyParts(s){return String(s).split(/(\{[^{}|]+\|[^{}|]+\})/g).filter(Boolean).map(part=>{const m=part.match(/^\{([^{}|]+)\|([^{}|]+)\}$/);return m?{text:m[1],reading:m[2]}:{text:part}})}
-export function pool(level,topics){return BANK.filter(q=>(level==='mixed'||q.level===level)&&topics.includes(q.topic))}
+export function pool(level,topics,language='ja'){return BANK.filter(q=>(level==='mixed'||q.level===level)&&topics.includes(q.topic)&&(language==='ja'||hasTranslation(q.id)))}
 export function shuffled(items,random=Math.random){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-export function deckFor(level,topics,count,random=Math.random){
- const allowed=pool(level,topics);const groups=TOPICS.flatMap(t=>['basic','advanced'].map(l=>shuffled(allowed.filter(q=>q.topic===t.id&&q.level===l),random))).filter(g=>g.length);
+export function deckFor(level,topics,count,random=Math.random,language='ja'){
+ const allowed=pool(level,topics,language);const groups=TOPICS.flatMap(t=>['basic','advanced'].map(l=>shuffled(allowed.filter(q=>q.topic===t.id&&q.level===l),random))).filter(g=>g.length);
  const selected=[];while(groups.some(g=>g.length)&&selected.length<count){for(const g of shuffled(groups,random)){if(g.length&&selected.length<count)selected.push(g.pop())}}
  return selected.map(q=>({id:q.id,order:shuffled([0,1,2,3],random)}))
 }

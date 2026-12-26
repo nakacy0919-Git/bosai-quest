@@ -145,3 +145,28 @@
  .duel-theme .duel-answers .answer strong{font-size:clamp(14px,3.8cqw,18px)}
  .duel-theme .duel-answers .answer .letter{min-width:24px;height:24px;font-size:15px}
 }
+
+/* Multilingual questions, visual learning and independent review seats */
+.language-select{display:inline-flex;align-items:center;gap:6px;border:1px solid #b5dfd07a;border-radius:10px;background:#152f33ed;padding:5px 8px;color:#fff;white-space:nowrap}
+.language-select select{max-width:124px;background:transparent;border:0;color:inherit;font:inherit;font-size:13px;font-weight:750;padding:3px 2px}
+.language-select option{background:#16383a;color:#fff}.lang-symbol{font-size:14px}
+.header-actions{flex-wrap:wrap;justify-content:flex-end}.duel-hud .language-select{padding:2px 4px;flex:none}.duel-hud .language-select select{font-size:12px;max-width:100px}
+.duel-hud .lang-symbol{font-size:12px}
+.duel-prompt-content{display:flex;align-items:center;gap:12px;min-width:0}.duel-prompt-content>div{flex:1;min-width:0}
+.duel-question-card.with-media{padding:8px 12px}.duel-question-card.with-media h2{font-size:clamp(17px,3cqw,27px);line-height:1.35}
+.duel-question-card .q-media{flex:0 0 32%;margin:0;max-width:190px;min-width:0}.duel-question-card .q-media img{width:100%;height:auto;max-height:95px;object-fit:contain}
+.learning-illustration{background:#f6f3e9;border-radius:10px;padding:8px;color:#214039;overflow:hidden}
+.learning-illustration img{object-fit:contain!important;max-height:240px}
+.learning-illustration figcaption{font-size:10px;line-height:1.4;margin:3px 0;text-align:center}
+.duel-question-card .learning-illustration{padding:3px;background:#fff}.duel-question-card .learning-illustration figcaption{font-size:8px}
+.translation-note{font-size:12px;color:inherit;margin:5px 0;opacity:.85}.duel-pane[lang]:not([lang=ja]) .duel-question-card h2{font-size:clamp(17px,3.05cqw,28px)}
+.duel-pane[lang]:not([lang=ja]) .duel-answers .answer strong{font-size:clamp(14px,2.5cqw,22px)}
+.practice-chip{margin-left:auto;border:1px solid #b5dfd07a;border-radius:8px;padding:5px 9px;color:#e8ffe9;font-size:12px}
+.practice-pane .duel-hud{border-color:#78d4a7}.practice-complete{min-height:160px}.practice-complete .score-big{font-size:clamp(30px,5cqw,56px)}
+.duel-feedback .source{display:block;font-size:12px;margin:4px 0;color:#d4f5ff}.solo-practice .duel-quiz{min-height:0;max-width:none;gap:12px}.solo-practice .duel-question-card h2{font-size:clamp(22px,3vw,34px)}.solo-practice .duel-answers .answer{min-height:80px;text-align:left;display:flex;gap:10px;align-items:center}.solo-practice .duel-feedback{padding:24px;border-radius:15px;margin-top:16px}.solo-practice progress{width:100%}
+.resource-action{display:flex;gap:15px;align-items:center;justify-content:space-between;margin-top:18px}.resource-action span{color:#d4e8df;font-size:13px}.resource-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}.resource-grid article{padding:18px;background:#163b38;border:1px solid #ffffff35;border-radius:14px}.resource-grid h2{margin:0;font-size:20px}.resource-grid article a{display:block;margin:9px 0;line-height:1.6;overflow-wrap:anywhere}
+@media(max-width:700px){.language-select select{font-size:12px;max-width:100px}.resource-grid{grid-template-columns:1fr}.resource-action{flex-wrap:wrap}.solo-practice .duel-answers{grid-template-columns:1fr}.duel-hud .language-select select{max-width:82px;font-size:10px}.duel-question-card .q-media img{max-height:72px}}
+.duel-hud{grid-template-columns:minmax(0,1fr) auto auto auto;gap:clamp(4px,1vmin,10px)}
+.practice-pane .duel-hud{grid-template-columns:minmax(0,1fr) auto auto}
+.duel-clock{white-space:nowrap}.duel-identity{min-width:0}
+.language-hint{font-size:13px;color:#d6e8e2;margin:6px 0 14px;line-height:1.6}

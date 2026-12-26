@@ -1,12 +1,12 @@
-import {byId,deckFor,pool} from './quiz-bank.js?v=20261225face';
+import {byId,deckFor,pool} from './quiz-bank.js?v=20261226learning';
 /** Two independent seats, same question set with different starting positions.
  * No server, shared clock, no speed bonus; duplicate and stale taps are ignored.
  */
-export function makeDuel({level,topics,count,duration},names=['PLAYER 1','PLAYER 2'],random=Math.random){
- if(!Number.isInteger(count)||count<2||count>pool(level,topics).length||![0,180,300,600].includes(duration))throw Error('対面対戦の設定を確認してください');
- const deck=deckFor(level,topics,count,random);
+export function makeDuel({level,topics,count,duration,language='ja'},names=['PLAYER 1','PLAYER 2'],random=Math.random){
+ if(!Number.isInteger(count)||count<2||count>pool(level,topics,language).length||![0,180,300,600].includes(duration))throw Error('対面対戦の設定を確認してください');
+ const deck=deckFor(level,topics,count,random,language);
  const cut=Math.ceil(deck.length/2);
- return {phase:'ready',duration,deadline:0,pausedAt:null,players:[0,1].map(slot=>({slot,name:String(names[slot]||'PLAYER '+(slot+1)).trim().slice(0,24)||'PLAYER '+(slot+1),ready:false,deck:slot?[...deck.slice(cut),...deck.slice(0,cut)]:deck,cursor:0,answers:[],correct:0,pending:false}))};
+ return {phase:'ready',language,duration,deadline:0,pausedAt:null,players:[0,1].map(slot=>({slot,name:String(names[slot]||'PLAYER '+(slot+1)).trim().slice(0,24)||'PLAYER '+(slot+1),ready:false,deck:slot?[...deck.slice(cut),...deck.slice(0,cut)]:deck,cursor:0,answers:[],correct:0,pending:false}))};
 }
 export function duelRemaining(s,now=Date.now()){return s.deadline?Math.max(0,s.deadline-(s.pausedAt??now)):0;}
 export function duelQuestion(s,slot){
