@@ -55,7 +55,7 @@ test('role selection swaps only unclaimed roles, cannot change after start, and 
  a(r,1,{type:'s-choose-role',role:null});assert.equal(view(r,p(r,1)).roleChosen,true);
  apply(r,H,{type:'remove-seat',seat:0});assert(!r.shelter[0].roleClaims[0]);joinAvailable(r,{team:0,name:'New',playerToken:token()});
  apply(r,H,{type:'start'});assert.throws(()=>a(r,1,{type:'s-choose-role',role:null}));assert(!view(r,p(r,1)).roleChoices);
- assert.equal(new Set(r.shelter[0].roles).size,5);assert.match(guideMarkup(),/登場人物12人/);
+ assert.equal(new Set(r.shelter[0].roles).size,5);assert.match(guideMarkup(),/登場人物24人/);
 });
 test('challenge/varied roles include at least two language groups, paper roles cannot be swapped',()=>{
  for(const size of [2,3,4,5,6])for(const scenarioMode of ['varied','challenge'])for(let i=0;i<8;i++){

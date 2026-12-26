@@ -733,3 +733,24 @@ dialog:has(.join-wizard){width:min(540px,calc(100% - 24px));max-height:92dvh;pad
 .title-menu .discovery-option{display:grid;text-decoration:none;text-align:left;cursor:pointer;border-color:#b9dec3;background:linear-gradient(110deg,#dcebd6,#e8f1dd);color:#254e37}
 .title-menu .discovery-option:hover{filter:brightness(1.05)}
 .title-menu .discovery-option .title-menu-icon{background:#c4dec5;color:#24533a}
+
+/* Community expansion: 3 × 4 portrait sheet */
+.portrait-12,.portrait-13,.portrait-14,.portrait-15,.portrait-16,.portrait-17,.portrait-18,.portrait-19,.portrait-20,.portrait-21,.portrait-22,.portrait-23{background-image:url('./assets/residents-community.webp?v=20261227community');background-size:300% 400%}
+.portrait-12{background-position:0% 0.0%}
+.portrait-13{background-position:50% 0.0%}
+.portrait-14{background-position:100% 0.0%}
+.portrait-15{background-position:0% 33.333333333333336%}
+.portrait-16{background-position:50% 33.333333333333336%}
+.portrait-17{background-position:100% 33.333333333333336%}
+.portrait-18{background-position:0% 66.66666666666667%}
+.portrait-19{background-position:50% 66.66666666666667%}
+.portrait-20{background-position:100% 66.66666666666667%}
+.portrait-21{background-position:0% 100.0%}
+.portrait-22{background-position:50% 100.0%}
+.portrait-23{background-position:100% 100.0%}
+.goods-art.custom-goods{display:grid;place-items:center;background:#f6f0d9;font-size:clamp(22px,4vw,38px);color:#246252}
+.practice-next-step{margin:0 18px 5px;padding:10px 14px;border:1px solid #c2a76a;border-radius:12px;background:#fff5d6;display:grid;gap:4px;color:#344d40;flex-shrink:0}
+.practice-next-step small{font-weight:800;color:#806329}.practice-next-step b{font-size:clamp(13px,2vw,17px);line-height:1.45}.practice-next-step span{font-size:13px}
+.practice-next-step.complete{background:#dcefe3;border-color:#81aa92}.practice-action-meter{display:flex;gap:4px}.practice-action-meter i{height:4px;flex:1;background:#deD7c1;border-radius:3px}.practice-action-meter i.done{background:#367c68}.practice-action-meter i.active{background:#ce9e3f}
+.practice-instructions summary{font-weight:700;cursor:pointer}.practice-content{min-height:0}
+@media(max-width:600px){.practice-next-step{margin:0 10px 4px;padding:7px 9px}.practice-next-step b{font-size:13px}}

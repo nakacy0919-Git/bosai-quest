@@ -40,7 +40,7 @@ test('variant text, hidden assignments, role portrait and scenario selectors sta
 });
 test('moving reception away invalidates resolved arrival event, and no hidden roster portrait before confirmation',()=>{
  const r=makeRoom({mode:'shelter',scenarioMode:'challenge',teams:2,size:6,rehearsal:true});
- apply(r,host,{type:'start'});r.stage=4;r.shelter[0].picto[0].verifiedBy=1;
+ r.eventVariants[4]=0;apply(r,host,{type:'start'});r.stage=4;r.shelter[0].picto[0].verifiedBy=1;
  event(r);act(r,0,{type:'s-facility',facility:'受付',cell:0});act(r,0,{type:'s-event',stage:4});
  assert(r.shelter[0].incidents[4].resolved);
  act(r,0,{type:'s-facility',facility:'受付',cell:1});assert(!r.shelter[0].incidents[4].resolved);

@@ -1,3 +1,4 @@
+import {COMMUNITY_PROFILES,EXTRA_STOCK,EXTRA_PICTOS,COMMUNITY_INCIDENTS} from './shelter-expansion.js?v=20261227community';
 // Original fictional training scenario; no real participant medical data.
 export const SHELTER_STAGES=[
  {name:'町内の仲間を探せ',en:'FIND YOUR NEIGHBORS',time:'発災直後',minutes:5,scene:0,brief:'自分の困りごとに必要な支援カードを仲間から集め、QRでつなげよう。'},
@@ -12,7 +13,7 @@ export const STORY=[
  {heading:'言葉が通じなくても、伝えられる。',text:'避難所には、異なる言語を使う住民が集まっている。案内を読めない人にも、必要な情報を届けたい。',goal:'文字に頼らない案内を描き、別の住民に意味を確認してもらおう。',guide:'絵の上手さを評価しない。相手が何を読み取ったか、分からなかった点を聞く。'},
  {heading:'一人ひとりの事情を知る。',text:'受付が始まった。全員に同じ支援が必要とは限らない。見た目からは分からない希望もある。',goal:'架空の名簿を作成し、それぞれの本人確認を受けよう。',guide:'架空情報のみ扱う。本人の確認を取る意味、情報の共有範囲を話し合う。'},
  {heading:'届いた物資は、限られている。',text:'倉庫には数種類の備蓄が届いた。でも、人数分すべてがそろっているわけではない。',goal:'必要なものを届け、不足時は支援窓口に相談しよう。',guide:'同じ物資を全員に配ることと、必要に応じて配ることの違いを問いかける。受領確認まで行う。'},
- {heading:'ここが、みんなの生活の場になる。',text:'避難生活は続く。通路、生活場所、案内、相談先を考え、安心して過ごせる空間を一緒に作りたい。',goal:'確認済みの住民名簿と受領済み物資、体育館の設備条件を照合する。全員の希望に合う生活場所・6種類の設備・確認済み案内2枚をそろえ、住民本人が合意するとクリア。',guide:'名簿・物資の引き継ぎ資料を使い、住民の希望から生活場所を推理させる。施設の条件から設備の配置を考え、本人の合意を得る。未完了の案内や物資は前のミッションに戻って解決できる。マップ・定員はゲーム用。'}
+ {heading:'ここが、みんなの生活の場になる。',text:'避難生活は続く。通路、生活場所、案内、相談先を考え、安心して過ごせる空間を一緒に作りたい。',goal:'確認済みの住民名簿と受領済み物資、体育館の設備条件を照合する。全員の希望に合う生活場所・6種類の設備・必要枚数の確認済み案内（基本2枚・応用は3枚）をそろえ、住民本人が合意するとクリア。',guide:'名簿・物資の引き継ぎ資料を使い、住民の希望から生活場所を推理させる。施設の条件から設備の配置を考え、本人の合意を得る。未完了の案内や物資は前のミッションに戻って解決できる。マップ・定員はゲーム用。'}
 ];
 export const INCIDENTS=[
  {id:'aftershock',title:'余震が発生',icon:'≋',text:'訓練シナリオ：余震のあと、連絡が取れているか再確認することになった。',task:'全員の安否確認後、異なる2人が話し合いの確認を記録する。'},
@@ -34,7 +35,8 @@ export const RESIDENTS=[
  {name:'山本',age:'68',language:'日本語',family:'家族と一緒',health:'休息が必要',diet:'特になし',need:'段ボールベッド',skill:'近所の人を知っている',rule:'必要な休息と自分ができることを伝える。',message:'横になれる場所が必要です。近所の人のことなら分かります。',zone:'静養'},
  {name:'マルコ',age:'45',language:'英語',family:'ひとり',health:'特になし',diet:'食材の確認が必要',need:'保存食（食事条件対応）',skill:'物資の仕分け',rule:'英語と短い日本語を使い、食材を確認する。',message:'I need to check the food ingredients. I can sort supplies.',zone:'共用'},
  {name:'小林',age:'37',language:'日本語',family:'家族と一緒',health:'プライバシーへの配慮',diet:'特になし',need:'パーティション',skill:'掲示物づくり',rule:'希望する環境を伝えて、案内づくりにも参加する。',message:'家族で落ち着ける場所を相談したい。案内表示を作れます。',zone:'家族'},
- {name:'マリア',age:'22',language:'ポルトガル語',family:'ひとり',health:'休息が必要',diet:'特になし',need:'毛布',skill:'ポルトガル語の案内',rule:'短い日本語とポルトガル語、絵で話す。',message:'Preciso de um cobertor. Posso ajudar com avisos em português.',zone:'静養'}
+ {name:'マリア',age:'22',language:'ポルトガル語',family:'ひとり',health:'休息が必要',diet:'特になし',need:'毛布',skill:'ポルトガル語の案内',rule:'短い日本語とポルトガル語、絵で話す。',message:'Preciso de um cobertor. Posso ajudar com avisos em português.',zone:'静養'},
+ ...COMMUNITY_PROFILES.map(p=>p.person)
 ];
 // Fictional, situation-specific role directions. Never assume a person's real
 // abilities from nationality, age, or a diagnosis; accessibility UI stays intact.
@@ -51,7 +53,8 @@ const ROLE_INTERACTIONS=[
  {situation:'今回の状況：長く立っていると疲れやすく、家族と休める場所が必要。',constraint:'短い会話か図で希望を確認し、移動先は仲間と相談する。実際に立ったり疲労を演じたりしなくてよい。',methods:['speech','easy','drawing'],focus:'休息設備を依頼し、近所の情報を伝える。'},
  {situation:'今回の状況：英語は使えるが、複雑な日本語の食品表示は理解しづらい。',constraint:'短い言葉・指差し・絵で食材を照合する。詳しい日本語の文章だけで合意しない。',methods:['easy','gesture','drawing'],focus:'食材を確認し、物資の仕分けを手伝う。'},
  {situation:'今回の状況：家族のプライバシーを守れる場所を探している。',constraint:'個人的な希望は相手を選んで伝え、本人に確認せず他人の場所を決めない。',methods:['speech','easy','drawing'],focus:'家族の生活場所を相談し、案内を作る。'},
- {situation:'今回の状況：疲れて休みたい。ポルトガル語は使えるが詳しい日本語は難しい。',constraint:'短い言葉・指差し・絵で意思を伝える。理解した内容を確認してから受領する。',methods:['easy','gesture','drawing'],focus:'毛布を相談し、ポルトガル語の案内を提供する。'}
+ {situation:'今回の状況：疲れて休みたい。ポルトガル語は使えるが詳しい日本語は難しい。',constraint:'短い言葉・指差し・絵で意思を伝える。理解した内容を確認してから受領する。',methods:['easy','gesture','drawing'],focus:'毛布を相談し、ポルトガル語の案内を提供する。'},
+ ...COMMUNITY_PROFILES.map(p=>p.interaction)
 ];
 export function roleInteraction(resident){return ROLE_INTERACTIONS[RESIDENTS.findIndex(r=>r.name===resident?.name)]??ROLE_INTERACTIONS[6]}
 export function compatibleMethods(room,from,to){const a=roleInteraction(residentAt(room,from)),b=roleInteraction(residentAt(room,to));return a.methods.filter(m=>b.methods.includes(m))}
@@ -64,13 +67,14 @@ const ALTERNATE=[
  {title:'備蓄の再配分',text:'訓練シナリオ：別の場所にも物資が必要となり、予定の在庫が変更されました。'},
  {title:'受付の場所が分からない',text:'訓練シナリオ：初めて来た住民から、受付への案内を頼まれました。'}
 ];
-export const incidentDefinition=(stage,variant=0)=>variant===1?{...INCIDENTS[stage],...ALTERNATE[stage],id:INCIDENTS[stage].id+'-alternate'}:INCIDENTS[stage];
+export const incidentDefinition=(stage,variant=0)=>variant>=2&&COMMUNITY_INCIDENTS[stage]?.[variant-2]?{...INCIDENTS[stage],...COMMUNITY_INCIDENTS[stage][variant-2],id:INCIDENTS[stage].id+'-community-'+variant}:variant===1?{...INCIDENTS[stage],...ALTERNATE[stage],id:INCIDENTS[stage].id+'-alternate'}:INCIDENTS[stage];
 const rand=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
 const shuffled=list=>{const a=[...list];for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 export const ROSTER_FIELDS=['name','age','language','family','health','diet','need','skill'];
 export const FIELD_NAMES={name:'架空の名前',age:'年齢',language:'使用言語',family:'家族構成',health:'健康・支援',diet:'食事条件',need:'必要物資',skill:'提供できる技能'};
-export const PICTOS=['トイレ','飲料水','食事配布','救護・相談','充電場所','受付'];
-export const STOCK={'飲料水':3,'保存食（食事条件対応）':1,'毛布':1,'おむつ':1,'段ボールベッド':1,'パーティション':1};
+export const PICTOS=['トイレ','飲料水','食事配布','救護・相談','充電場所','受付',...EXTRA_PICTOS];
+const STANDARD_STOCK={'飲料水':3,'保存食（食事条件対応）':1,'毛布':1,'おむつ':1,'段ボールベッド':1,'パーティション':1};
+export const STOCK={...STANDARD_STOCK,...EXTRA_STOCK};
 export const ZONES=['入口側','共用','通路','家族','通路','静養','共用','通路','救護・相談','静養','家族','通路'];
 export const ZONE_CAPACITY=[2,3,0,3,0,3,3,0,0,3,3,0];
 export const FACILITIES=['受付','トイレ','飲料水','食事配布','救護・相談','充電場所'];
@@ -110,7 +114,8 @@ const LAYOUT_RESIDENT_NOTES={
  '山本':'横になって休む必要があり、落ち着いた場所を希望。',
  'マルコ':'物資の仕分けや食材確認のため、他の住民と交流しやすい場所を希望。',
  '小林':'家族が一緒に過ごせる間仕切りのある生活場所を希望。',
- 'マリア':'疲れて休息が必要。人の出入りが少ない落ち着いた場所を希望。'
+ 'マリア':'疲れて休息が必要。人の出入りが少ない落ち着いた場所を希望。',
+ ...Object.fromEntries(COMMUNITY_PROFILES.map(p=>[p.person.name,p.layout]))
 };
 export function layoutEvaluation(room,t){
  const seats=Array.from({length:room.size},(_,i)=>t.team*room.size+i);
@@ -123,7 +128,8 @@ export function layoutEvaluation(room,t){
  });
  const facilities=FACILITIES.map(name=>{const rule=LAYOUT_FACILITY_RULES[name],cell=t.facilities[name],placed=Number.isInteger(cell);return {name,cell:placed?cell:null,placed,appropriate:placed&&rule.cells.includes(cell)}});
  const placements=residents.filter(r=>r.appropriate).length,agreed=residents.filter(r=>r.agreed).length,facilityCount=facilities.filter(f=>f.appropriate).length,signs=t.picto.filter(p=>p.verifiedBy!==null).length;
- return {residents,facilities,placements,agreed,facilityCount,signs,signsReady:signs>=2,complete:agreed===room.size&&facilityCount===FACILITIES.length&&signs>=2};
+ const requiredSigns=t.pictoBaseCount??2;
+ return {residents,facilities,placements,agreed,facilityCount,signs,requiredSigns,signsReady:signs>=requiredSigns,complete:agreed===room.size&&facilityCount===FACILITIES.length&&signs>=requiredSigns};
 }
 
 const check=(condition,message)=>{if(!condition)throw Error(message)};
@@ -144,20 +150,26 @@ const SUPPORT_PLANS={
  'パーティション':{problem:'人の目が気になり、落ち着いて生活や相談ができない。',steps:[['プライバシーの聞き取り','本人が安心して話せる環境と希望を確認する。'],['間仕切りの支援要請','設備担当にパーティションの必要性を伝える。'],['生活場所の調整','他の住民と相談し、通路を妨げない場所を検討する。']]},
  '飲料水':{problem:'飲料水が必要だが、配布場所と受け取り方が分からない。',steps:[['飲料水の必要確認','本人に何が必要か、どのように受け取りたいかを聞く。'],['配布場所の案内','配布担当に確認し、本人が分かる方法で案内する。'],['受け取りの配慮','並ぶ方法や持ち運びに配慮が必要か本人と相談する。']]}
 };
+const COMMUNITY_PLANS=Object.fromEntries(COMMUNITY_PROFILES.map(p=>[p.person.name,p.plan]));
+const sampleRoles=size=>{const ids=shuffled(RESIDENTS.map((_,i)=>i)),roles=[ids.find(i=>RESIDENTS[i].language!=='日本語'),ids.find(i=>RESIDENTS[i].language==='日本語')];for(const i of ids){if(roles.length>=size)break;if(roles.includes(i))continue;const zone=RESIDENTS[i].zone,capacity=ZONES.reduce((n,z,c)=>n+(z===zone?ZONE_CAPACITY[c]:0),0);if(roles.filter(j=>RESIDENTS[j].zone===zone).length<capacity)roles.push(i)}return shuffled(roles)};
 function buildSupportCases(room,onlyTeam=null){
  const used=new Set(room.shelter.flatMap(t=>[...(t.peerCodes||[]),...(t.team!==onlyTeam?(t.supportCards||[]).map(c=>c.code):[])]));
  const newCode=()=>{let code;do{code='BQ'+Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>linkAlphabet[x%linkAlphabet.length]).join('')}while(used.has(code));used.add(code);return code};
  for(const t of room.shelter){if(onlyTeam!==null&&t.team!==onlyTeam)continue;t.supportCases=[];t.supportCards=[];const base=t.team*room.size;
- for(let i=0;i<room.size;i++){const seat=base+i,p=member(seat,room),plan=SUPPORT_PLANS[p.need],required=Math.min(room.size-1,room.size===3?2:(i%2===0?3:2));
+ for(let i=0;i<room.size;i++){const seat=base+i,p=member(seat,room),plan=COMMUNITY_PLANS[p.name]??SUPPORT_PLANS[p.need],required=Math.min(room.size-1,room.contentVersion>=2&&room.scenarioMode==='challenge'?4:room.size===3?2:(i%2===0?3:2));
   const cue=room.rolePlay?'相手の困りごとを聞き、支援の内容が合う住民を探そう。':p.language+'・'+p.need+'・'+p.name;
   t.supportCases.push({seat,name:p.name,problem:plan.problem,need:p.need,skill:p.skill,required,linked:[],resolved:false});
-  for(let j=0;j<required;j++){const [title,detail]=room.size===2?[plan.steps[0][0]+"・支援の相談",plan.steps.map(step=>step[1]).join("／")]:plan.steps[j];t.supportCards.push({id:'support-'+seat+'-'+j,owner:base+(i+j+1)%room.size,target:seat,code:room.hybrid&&room.scenarioMode==='standard'?'BQH'+linkAlphabet[room.size]+linkAlphabet[t.team]+linkAlphabet[i]+linkAlphabet[j]+'AAA':newCode(),cue,title,detail,used:false,...(room.rolePlay?{choices:shuffled([title,...shuffled(Object.values(SUPPORT_PLANS).flatMap(p=>p.steps.map(x=>x[0])).filter(x=>x!==title)).slice(0,2)])}:{} )})}
+  for(let j=0;j<required;j++){const [title,detail]=room.size===2?[plan.steps[0][0]+"・支援の相談",plan.steps.map(step=>step[1]).join("／")]:(plan.steps[j]??['引き継ぎと再確認','本人と解決方針をもう一度確認し、同意した内容だけを担当者へ引き継ぐ。']);t.supportCards.push({id:'support-'+seat+'-'+j,owner:base+(i+j+1)%room.size,target:seat,code:room.hybrid&&room.scenarioMode==='standard'?'BQH'+linkAlphabet[room.size]+linkAlphabet[t.team]+linkAlphabet[i]+linkAlphabet[j]+'AAA':newCode(),cue,title,detail,used:false,...(room.rolePlay?{choices:shuffled([title,...shuffled(Object.values({...SUPPORT_PLANS,...COMMUNITY_PLANS}).flatMap(p=>p.steps.map(x=>x[0])).filter(x=>x!==title)).slice(0,2)])}:{} )})}
  }}
 }
 export function makeShelter(room,scenarioMode='standard'){
- check(Object.hasOwn(SCENARIO_MODES,scenarioMode),'シナリオ設定が不正です');room.scenarioMode=scenarioMode;room.eventVariants=Array.from({length:5},()=>scenarioMode==='standard'?0:rand(2));
- room.mode='shelter';room.layoutVersion=LAYOUT_VERSION;room.pauseAt=null;room.extraSeconds=0;room.shelter=Array.from({length:room.teams},(_,team)=>({team,seen:{},picto:[{label:PICTOS[team%6],owner:team*room.size,strokes:null,verifiedBy:null},{label:PICTOS[(team+2)%6],owner:team*room.size+1,strokes:null,verifiedBy:null}],roster:{},stock:{...STOCK},allocations:[],requests:{},placements:{},facilities:{},agreements:{},event:null,eventResolved:false,incidents:{}}));
- if(scenarioMode!=='standard')for(const t of room.shelter){const foreign=shuffled(RESIDENTS.map((_,i)=>i).filter(i=>RESIDENTS[i].language!=='日本語'))[0],local=shuffled(RESIDENTS.map((_,i)=>i).filter(i=>RESIDENTS[i].language==='日本語'))[0];t.roles=shuffled([foreign,local,...shuffled(RESIDENTS.map((_,i)=>i).filter(i=>i!==foreign&&i!==local)).slice(0,room.size-2)]);const labels=shuffled(PICTOS);t.picto.forEach((p,i)=>p.label=labels[i]);for(const item of Object.keys(STOCK)){const demand=t.roles.filter(i=>RESIDENTS[i].need===item).length;t.stock[item]=scenarioMode==='challenge'?Math.max(0,demand-1-rand(2)):Math.max(0,demand+rand(3)-1)} }
+ check(Object.hasOwn(SCENARIO_MODES,scenarioMode),'シナリオ設定が不正です');room.scenarioMode=scenarioMode;room.contentVersion=2;room.eventVariants=Array.from({length:5},()=>scenarioMode==='standard'?0:rand(4));
+ room.mode='shelter';room.layoutVersion=LAYOUT_VERSION;room.pauseAt=null;room.extraSeconds=0;room.shelter=Array.from({length:room.teams},(_,team)=>({team,seen:{},picto:[{label:PICTOS[team%6],owner:team*room.size,strokes:null,verifiedBy:null},{label:PICTOS[(team+2)%6],owner:team*room.size+1,strokes:null,verifiedBy:null}],roster:{},stock:{...STANDARD_STOCK},allocations:[],requests:{},placements:{},facilities:{},agreements:{},event:null,eventResolved:false,incidents:{}}));
+ if(scenarioMode!=='standard')for(const t of room.shelter){
+  t.roles=sampleRoles(room.size);const labels=shuffled(PICTOS);t.pictoBaseCount=scenarioMode==='challenge'&&room.size>=3?3:2;
+  t.picto=labels.slice(0,t.pictoBaseCount).map((label,i)=>({label,owner:t.team*room.size+i,strokes:null,verifiedBy:null}));
+  for(const item of new Set([...Object.keys(STANDARD_STOCK),...t.roles.map(i=>RESIDENTS[i].need)])){const demand=t.roles.filter(i=>RESIDENTS[i].need===item).length;t.stock[item]=scenarioMode==='challenge'?Math.max(0,demand-1-rand(2)):Math.max(0,demand+rand(3)-1)}
+ }
  if(room.roleMode==='choice'&&!room.hybrid)for(const t of room.shelter){t.roles??=Array.from({length:room.size},(_,i)=>i);t.roleClaims={}}
  if(room.pace==='team')for(const t of room.shelter){t.stage=0;t.stageAt=null;t.extraSeconds=0}
  generatePeerCodes(room);buildSupportCases(room);
@@ -210,9 +222,10 @@ function launchIncident(room){
  for(const team of targets){
   team.incidents??={};
   const e={id:def.id,variant,stage:phase,resolved:false,confirmations:[],at:Date.now()};
-  if(phase===1){const unused=PICTOS.filter(x=>!team.picto.some(p=>p.label===x));const label=room.scenarioMode&&room.scenarioMode!=='standard'?unused[rand(unused.length)]:unused[0];e.index=team.picto.length;team.picto.push({label,owner:team.team*room.size+(2%room.size),strokes:null,verifiedBy:null})}
-  if(phase===2){e.target=team.team*room.size+(room.scenarioMode&&room.scenarioMode!=='standard'?rand(room.size):(team.team+1)%room.size);if(team.roster[e.target])team.roster[e.target].confirmed=false}
-  if(phase===3){const pending=Array.from({length:room.size},(_,i)=>team.team*room.size+i).filter(seat=>!team.allocations.some(a=>a.seat===seat&&a.item===member(seat,room).need));if(pending.length){e.item=member(pending[0],room).need;e.withheld=available(team,e.item);team.stock[e.item]-=e.withheld}}
+  if(phase===1){const unused=PICTOS.filter(x=>!team.picto.some(p=>p.label===x));const label=unused.includes(def.preferredPicto)?def.preferredPicto:room.scenarioMode&&room.scenarioMode!=='standard'?unused[rand(unused.length)]:unused[0];e.index=team.picto.length;team.picto.push({label,owner:team.team*room.size+(e.index%room.size),strokes:null,verifiedBy:null})}
+  if(phase===2){e.target=team.team*room.size+(room.scenarioMode&&room.scenarioMode!=='standard'?rand(room.size):(team.team+1)%room.size);if(def.priority){const candidates=Array.from({length:room.size},(_,i)=>team.team*room.size+i).filter(seat=>member(seat,room)[def.priority]!== (def.priority==='diet'?'特になし':'ひとり'));if(candidates.length)e.target=candidates[rand(candidates.length)]}if(team.roster[e.target])team.roster[e.target].confirmed=false}
+  if(phase===3){const pending=Array.from({length:room.size},(_,i)=>team.team*room.size+i).filter(seat=>!team.allocations.some(a=>a.seat===seat&&a.item===member(seat,room).need));if(pending.length){e.item=member(pending.find(seat=>def.preferredItems?.includes(member(seat,room).need))??pending[0],room).need;e.withheld=available(team,e.item);team.stock[e.item]-=e.withheld}}
+  if(phase===4){e.facility=def.facility??'受付';e.minSigns=def.minSigns??1}
   team.incidents[phase]=e;
   record(room,{team:team.team},'突発イベント：'+def.title,'event');
  }
@@ -227,7 +240,7 @@ function resolveIncident(room,actor,team,phase,a){
   check(!e.confirmations.includes(actor.seat),'別の住民が確認してください');
   e.confirmations.push(actor.seat);e.resolved=e.confirmations.length>=2;
  }else if(phase===2){check(a.confirmed===true&&actor.seat!==e.target&&team.roster[e.target]?.confirmed,'指定住民の本人確認後、別の住民が照合してください');e.confirmations.push(actor.seat);e.resolved=true}
- else if(phase===4){check(team.picto.some(p=>p.verifiedBy!==null)&&team.facilities['受付']===0,'案内を確認し、受付を入口側に配置してください');e.confirmations.push(actor.seat);e.resolved=true}
+ else if(phase===4){check(team.picto.filter(p=>p.verifiedBy!==null).length>=(e.minSigns??1)&&LAYOUT_FACILITY_RULES[e.facility??'受付'].cells.includes(team.facilities[e.facility??'受付']),'必要な案内を確認し、指定設備を施設条件に合う区画に配置してください');e.confirmations.push(actor.seat);e.resolved=true}
  else throw Error('追加の描画または支援要請で対応してください');
  if(e.resolved)record(room,actor,'突発イベントの対応を確認','solved');
 }
@@ -274,16 +287,16 @@ export function shelterApply(room,actor,a){
   }
   else if(a.type==='s-seen'){stage(0);check(!team.supportCases,'新しいミッションでは困りごとの支援カードを接続してください');target();check(a.seat!==seat&&a.confirmed===true,'相手と会話して確認してください');if(!team.seen[a.seat]){const p=member(a.seat,room);const code=peerCode(room,a.seat);check(!code||a.code===code,'相手本人のQRまたは接続コードを確認してください');check(['speech','gesture','drawing'].includes(a.method),'伝え合った方法を選択してください');check(a.need===p.need&&a.skill===p.skill,'聞き取り内容が役割カードと一致しません。相手にもう一度確認してください');team.seen[a.seat]={by:seat,method:a.method,need:p.need,skill:p.skill};room.connections.push({stage:0,from:actor.team,to:actor.team,fromSeat:seat,toSeat:a.seat,method:team.seen[a.seat].method});record(room,actor,'安否・協力の確認','connect')}}
   else if(a.type==='s-draw'){stage(1);const p=team.picto[a.index];check(p&&p.owner===seat,'担当のピクトグラムを描いてください');check(!p.verifiedBy&&p.verifiedBy!==0,'確認済みです');check(Array.isArray(a.strokes)&&a.strokes.length>0&&a.strokes.length<=25&&a.strokes.every(s=>Array.isArray(s)&&s.length>=2&&s.every(pt=>Array.isArray(pt)&&pt.length===2&&pt.every(v=>Number.isInteger(v)&&v>=0&&v<=100)))&&a.strokes.reduce((n,s)=>n+s.length,0)<=180,'描画データが不正です');p.strokes=a.strokes;record(room,actor,'ピクトグラムを送信')}
-  else if(a.type==='s-guess'){stage(1);const p=team.picto[a.index];check(p&&p.owner!==seat&&p.strokes&&p.verifiedBy===null,'別の住民が意味を確認してください');check(a.label===p.label,'意味が違います。作成者と相談してください');p.verifiedBy=seat;const e=incidentFor(team,1);if(e&&e.index===a.index){e.resolved=true;e.confirmations=[seat];record(room,actor,'停電時の追加案内が伝わった！','solved')}else record(room,actor,'案内が伝わった！','solved')}
+  else if(a.type==='s-guess'){stage(1);const p=team.picto[a.index];check(p&&p.owner!==seat&&p.strokes&&p.verifiedBy===null,'別の住民が意味を確認してください');check(a.label===p.label,'意味が違います。作成者と相談してください');p.verifiedBy=seat;const e=incidentFor(team,1);if(e&&e.index===a.index){e.resolved=true;e.confirmations=[seat];record(room,actor,'追加案内が伝わった！','solved')}else record(room,actor,'案内が伝わった！','solved')}
   else if(a.type==='s-roster'){stage(2);target();check(seat!==a.seat&&team.seen[a.seat],'本人と会話し、安否を確認してください');check(!team.roster[a.seat]?.confirmed,'確認済みです');if(room.rolePlay)check(methodAllowed(room,seat,a.seat,a.method),'住民役の条件に合う伝え方を選び、聞き取りしてください');check(a.fields&&ROSTER_FIELDS.every(k=>RESIDENTS.some(p=>p[k]===a.fields[k])),'架空の選択肢から入力してください');team.roster[a.seat]={fields:Object.fromEntries(ROSTER_FIELDS.map(k=>[k,a.fields[k]])),by:seat,confirmed:false,...(room.rolePlay?{method:a.method}:{})};record(room,actor,'聞き取りを登録')}
   else if(a.type==='s-confirm-roster'){stage(2);const r=team.roster[seat];check(r&&!r.confirmed,'確認待ちの名簿がありません');check(ROSTER_FIELDS.every(k=>r.fields[k]===member(seat,room)[k]),'役割カードと違う項目があります。聞き取り担当に修正を依頼してください');r.confirmed=true;record(room,actor,'名簿を本人確認','solved')}
   else if(a.type==='s-allocate'){stage(3);target();check(!room.rolePlay||a.seat!==seat,'自分の物資は仲間に届けてもらい、本人として受領してください');const r=team.roster[a.seat];check(r?.confirmed,'先に本人確認済みの名簿を作成してください');check(Object.hasOwn(team.stock,a.item)&&available(team,a.item)>0,'在庫が不足しています');check(!team.allocations.some(x=>x.seat===a.seat&&x.item===a.item),'同じ物資は配布済みです');team.allocations.push({seat:a.seat,item:a.item,by:seat,confirmed:false});record(room,actor,'物資を配布')}
   else if(a.type==='s-return'){stage(3);target();const i=team.allocations.findIndex(x=>x.seat===a.seat&&x.item===a.item&&!x.confirmed);check(i>=0,'再配分できません');team.allocations.splice(i,1)}
   else if(a.type==='s-receive'){stage(3);const x=team.allocations.find(x=>x.seat===seat&&x.item===a.item&&!x.confirmed);check(x&&x.item===member(seat,room).need,'本人の必要物資と一致しません。再配分を相談してください');x.confirmed=true;record(room,actor,'本人が物資を受領','solved')}
-  else if(a.type==='s-request'){stage(3);const e=incidentFor(team,3),forEvent=e&&!e.resolved&&e.item===a.item;check(Object.hasOwn(team.stock,a.item)&&available(team,a.item)===0&&(!team.requests[a.item]||forEvent||room.scenarioMode&&room.scenarioMode!=='standard'),'不足している物資のみ支援要請できます');check(Object.entries(team.roster).some(([k,r])=>r.confirmed&&r.fields.need===a.item&&!team.allocations.some(x=>x.seat===Number(k)&&x.item===a.item)),'確認済みの未配布ニーズがありません');team.requests[a.item]=(Number(team.requests[a.item])||0)+1;team.stock[a.item]+=2;if(forEvent){e.resolved=true;e.confirmations=[seat]}record(room,actor,forEvent?'配送遅延：支援窓口から物資を受領':'外部支援窓口から物資を受領')}
+  else if(a.type==='s-request'){stage(3);const e=incidentFor(team,3),forEvent=e&&!e.resolved&&e.item===a.item;check(Object.hasOwn(team.stock,a.item)&&available(team,a.item)===0&&(!team.requests[a.item]||forEvent||room.scenarioMode&&room.scenarioMode!=='standard'),'不足している物資のみ支援要請できます');check(Object.entries(team.roster).some(([k,r])=>r.confirmed&&r.fields.need===a.item&&!team.allocations.some(x=>x.seat===Number(k)&&x.item===a.item)),'確認済みの未配布ニーズがありません');team.requests[a.item]=(Number(team.requests[a.item])||0)+1;team.stock[a.item]+=2;if(forEvent){e.resolved=true;e.confirmations=[seat]}record(room,actor,forEvent?'突発イベント：支援窓口から物資を受領':'外部支援窓口から物資を受領')}
   else if(a.type==='s-place'){stage(4);target();check(!room.rolePlay||a.seat!==seat,'自分の生活場所は希望を伝え、仲間に配置してもらってください');check(Number.isInteger(a.cell)&&ZONES[a.cell]&&ZONES[a.cell]!=='通路'&&ZONES[a.cell]!=='救護・相談','生活エリアを選択してください');check(team.roster[a.seat]?.confirmed,'名簿を本人確認してください');check((room.layoutVersion<LAYOUT_VERSION||!room.layoutVersion)&&(room.scenarioMode==='standard'||!room.scenarioMode)||Object.entries(team.placements).filter(([k,v])=>Number(k)!==a.seat&&v===a.cell).length<ZONE_CAPACITY[a.cell],'この生活エリアは満員です。別の場所を相談してください');team.placements[a.seat]=a.cell;delete team.agreements[a.seat]}
   else if(a.type==='s-agree'){stage(4);const cell=team.placements[seat];check(Number.isInteger(cell),'生活場所を配置してください');const r=member(seat,room);if(room.layoutVersion>=LAYOUT_VERSION){const q=layoutEvaluation(room,team).residents.find(x=>x.seat===seat);check(q.confirmed,'MISSION 03で名簿を本人確認してください');check(q.appropriate,'生活場所が希望に合っていません。引き継ぎ資料と区画の特徴を確認してください');check(q.supplied,'MISSION 04で必要物資を受領してから合意してください');}else check(r.zone==='共用'||ZONES[cell]===r.zone,'希望する生活場所と異なります。チームで相談してください');team.agreements[seat]=true;record(room,actor,'生活場所を本人確認','solved')}
-  else if(a.type==='s-facility'){stage(4);check(FACILITIES.includes(a.facility)&&Number.isInteger(a.cell)&&ZONES[a.cell]&&ZONES[a.cell]!=='通路','通路以外に設備を配置してください');team.facilities[a.facility]=a.cell;if(a.facility==='受付'&&a.cell!==0&&incidentFor(team,4)?.resolved){incidentFor(team,4).resolved=false;incidentFor(team,4).confirmations=[]}}
+  else if(a.type==='s-facility'){stage(4);check(FACILITIES.includes(a.facility)&&Number.isInteger(a.cell)&&ZONES[a.cell]&&ZONES[a.cell]!=='通路','通路以外に設備を配置してください');team.facilities[a.facility]=a.cell;if(a.facility===(incidentFor(team,4)?.facility??'受付')&&!LAYOUT_FACILITY_RULES[a.facility].cells.includes(a.cell)&&incidentFor(team,4)?.resolved){incidentFor(team,4).resolved=false;incidentFor(team,4).confirmations=[]}}
   else if(a.type==='s-event'){const phase=a.stage??4;check(Number.isInteger(phase)&&phase>=0&&phase<=4,'ミッションが不正です');stage(phase);resolveIncident(room,actor,team,phase,a)}
   else throw Error('未対応の操作');
  }

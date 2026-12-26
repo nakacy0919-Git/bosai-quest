@@ -1,4 +1,4 @@
-import {roleInteraction, COMMUNICATION_METHODS} from './shelter.js?v=20261224roles';
+import {roleInteraction, COMMUNICATION_METHODS} from './shelter.js?v=20261227community';
 // Local-only practice: these actions never mutate the live game state.
 const E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const labels=['ゲームの考え方','支援カード','ピクトグラム','住民名簿','物資配布','避難所づくり'];
@@ -15,6 +15,31 @@ const steps=[
 const sequences=[['role'],['show','scan','connect'],['draw','share','meaning'],['roster','need','request','confirm'],['supply','recipient','deliver','receive'],['resident','zone','facility','entrance','agree']];
 export const LESSON_COUNT=labels.length;
 const lessonSequence=(p,n=p.lesson)=>p.rolePlay&&n===1?['offer','method','accept','show','scan','connect']:p.rolePlay&&n===3?['roster','method','need','request','confirm']:sequences[n];
+const nextInstructions={
+ role:['自分の画面','下の「役割」を押し、架空の住民の状況と困りごとを確認。'],
+ offer:['支援を渡す側','「支援」タブから、相手の困りごとに合うカードを選び「支援を提案」。'],
+ method:['伝える側','相手が分かる伝え方を選択。練習では絵・短い言葉などの選択肢を押します。'],
+ accept:['支援を受ける側','「ミッション」に届いた提案を読み、相手が伝えた内容を選びます。'],
+ show:['支援を渡す側','「支援」タブでカードのQRを表示。相手に見せます。'],
+ scan:['支援を受ける側','「ミッション」の支援QR読み取りを押す。カメラが使えない時はコード入力も可能。'],
+ connect:['支援を受ける側','カードの内容を確認して接続。本編では必要枚数を集めます。'],
+ draw:['絵を描く担当','指で絵を描くか、見本のボタンを押します。'],
+ share:['絵を描く担当','「班に共有する」を押し、相手の画面に届けます。'],
+ meaning:['別の住民','共有された絵を見て、意味を選択します。'],
+ roster:['聞き取り担当','仲間に聞いて「聞き取り入力」を押します。'],
+ need:['聞き取り担当','聞いた内容と同じ選択肢を名簿に入力。'],
+ request:['聞き取り担当','本人確認を依頼。次は相手の端末です。'],
+ confirm:['名簿の本人','自分の役割カードと名簿が一致しているか確認。'],
+ supply:['配布担当','倉庫の毛布を選びます。'],
+ recipient:['配布担当','確認済みの名簿から毛布が必要な人を選びます。'],
+ deliver:['配布担当','配布を確定。次は受け取る人の端末です。'],
+ receive:['受け取る本人','必要な物資と一致していることを確認し、受領。'],
+ resident:['配置担当','資料を読んで、生活場所を考える住民を選びます。'],
+ zone:['配置担当','住民が希望する区画（ここでは静養）をタップ。'],
+ facility:['配置担当','次に設備を選び、建物の条件を確認します。'],
+ entrance:['配置担当','受付を正面入口に近い区画に置きます。'],
+ agree:['配置された本人','生活場所と必要物資が希望に合っていれば合意します。']
+};
 export function createPractice(lesson=0,single=false,rolePlay=false){return {lesson,step:0,done:[],single,rolePlay,note:'',strokes:[]}}
 export function practiceAction(p,action){
  if(action==='back'){if(p.lesson>0&&!p.single){p.lesson--;p.step=p.done.includes(p.lesson)?lessonSequence(p).length:0;p.note='';p.strokes=[]}return true}
@@ -22,7 +47,7 @@ export function practiceAction(p,action){
  if(action==='reset'){p.step=0;p.done=p.done.filter(n=>n!==p.lesson);p.strokes=[];p.note='';return true}
  if(p.done.includes(p.lesson))return false;
  const expected=lessonSequence(p)[p.step];
- if(expected!==action){p.note='もう一度、上の説明とカードの内容を確認しよう。';return false}
+ if(expected!==action){p.note=action==='wrong'?'この選択肢は相手の状況や説明と一致しません。相手にもう一度確認しましょう。':'「いま行う操作」に従って、光っているボタンを押しましょう。';return false}
  if(action==='draw'&&!p.strokes.length)p.strokes=[[[112,20],[122,108],[198,108],[208,20],[112,20]],[[120,60],[140,55],[160,60],[180,55],[200,60]]];
  p.step++;p.note='';
  if(p.step===lessonSequence(p).length)p.done.push(p.lesson);
@@ -44,8 +69,9 @@ function visual(p,state){
  return sample('住民名簿・物資資料','<strong>静かな場所で休みたい住民</strong><p>配布物資：確認済み</p>'+btn('resident','住民を選ぶ','outline'))+'<div class="practice-floor"><div class="practice-room">'+btn('entrance',k>=4?'✓ 受付':'入口側','outline')+'</div><div class="practice-aisle">通路<br>配置不可</div><div class="practice-room quiet">'+btn('zone',k>=2?'✓ 住民配置済み':'静養','outline')+'</div></div>'+btn('facility','設備：受付を選ぶ','outline')+btn('agree','自分の生活場所に合意する','primary')+hint('通路には置けません。本編では自分の場所を仲間に配置してもらい、6種類の設備・案内・物資と全員の合意を確認します。')
 }
 export function renderPractice(p,state,{replay=false}={}){
- const n=p.lesson,done=p.done.includes(n),last=n===LESSON_COUNT-1;
- return '<section class="practice-shell '+(replay?'practice-replay':'')+'"><header class="practice-heading"><div><span class="practice-kicker">'+(replay?'いつでも確認できる操作練習':'本編前 · 制限時間なし')+'</span><h2>'+E(headlines[n])+'</h2></div><span class="practice-count">'+(n+1)+' / '+LESSON_COUNT+'</span></header><div class="practice-progress" aria-label="練習の進捗">'+labels.map((l,i)=>'<span class="'+(i===n?'current':p.done.includes(i)?'done':'')+'" title="'+E(l)+'">'+(i===0?'導入':'M'+i)+'</span>').join('')+'</div><div class="practice-content s-scroll"><section class="practice-purpose"><b>なぜ行うの？</b><p>'+E(why[n])+'</p></section><div class="practice-instructions"><b>操作の順番</b><ol>'+(p.rolePlay&&n===1?['仲間の困りごとを役割の伝え方で確認','支援を提案して相手が意味を選ぶ','理解確認後にQRを接続']:p.rolePlay&&n===3?['相手の行動条件に合う方法で聞き取る','必要な情報を入力して本人確認']:steps[n]).map(s=>'<li>'+E(s)+'</li>').join('')+'</ol></div><section class="practice-demo"><div class="practice-demo-label"><b>画面を押して体験しよう</b><span>練習用</span></div>'+visual(p,state)+'</section><div class="practice-feedback" role="status">'+(done?'✓ 練習クリア！':E(p.note||'光っているボタンを順番に押してみよう。'))+'</div><small class="practice-disclaimer">練習用のデータです。本編の記録には反映されません。</small></div><footer class="practice-footer">'+(replay?b('close','閉じる','outline'):b('back','‹ 戻る','outline',n===0))+ (replay&&p.single?b('reset','もう一度練習','gold'):done&&last?b(replay?'close':'ready',replay?'練習を終了':'準備完了 ✓','primary',!replay&&!practiceComplete(p)):b('next','次の説明へ ›','primary',!done))+'</footer></section>'
+ const n=p.lesson,done=p.done.includes(n),last=n===LESSON_COUNT-1,seq=lessonSequence(p),next=nextInstructions[seq[p.step]];
+ const current=done?'<div class="practice-next-step complete" role="status"><b>✓ この練習はクリア！</b><span>下のボタンから次へ進めます。</span></div>':'<div class="practice-next-step" role="status"><small>いま行う操作 '+(p.step+1)+' / '+seq.length+' · '+E(next?.[0])+'</small><b>'+E(next?.[1])+'</b><div class="practice-action-meter">'+seq.map((_,i)=>'<i class="'+(i<p.step?'done':i===p.step?'active':'')+'"></i>').join('')+'</div>'+(p.note?'<span>'+E(p.note)+'</span>':'')+'</div>';
+ return '<section class="practice-shell '+(replay?'practice-replay':'')+'"><header class="practice-heading"><div><span class="practice-kicker">'+(replay?'いつでも確認できる操作練習':'本編前 · 制限時間なし')+'</span><h2>'+E(headlines[n])+'</h2></div><span class="practice-count">'+(n+1)+' / '+LESSON_COUNT+'</span></header><div class="practice-progress" aria-label="練習の進捗">'+labels.map((l,i)=>'<span class="'+(i===n?'current':p.done.includes(i)?'done':'')+'" title="'+E(l)+'">'+(i===0?'導入':'M'+i)+'</span>').join('')+'</div>'+current+'<div class="practice-content s-scroll"><section class="practice-purpose"><b>なぜ行うの？</b><p>'+E(why[n])+'</p></section><details class="practice-instructions"><summary>操作の全体像を見る</summary><ol>'+(p.rolePlay&&n===1?['仲間の困りごとを役割の伝え方で確認','支援を提案して相手が意味を選ぶ','理解確認後にQRを接続']:p.rolePlay&&n===3?['相手の行動条件に合う方法で聞き取る','必要な情報を入力して本人確認']:steps[n]).map(s=>'<li>'+E(s)+'</li>').join('')+'</ol></details><section class="practice-demo"><div class="practice-demo-label"><b>画面を押して体験しよう</b><span>練習用</span></div>'+visual(p,state)+'</section><div class="practice-feedback" role="status">'+(done?'✓ 練習クリア！':E(p.note||'光っているボタンを順番に押してみよう。'))+'</div><small class="practice-disclaimer">練習用のデータです。本編の記録には反映されません。</small></div><footer class="practice-footer">'+(replay?b('close','閉じる','outline'):b('back','‹ 戻る','outline',n===0))+ (replay&&p.single?b('reset','もう一度練習','gold'):done&&last?b(replay?'close':'ready',replay?'練習を終了':'準備完了 ✓','primary',!replay&&!practiceComplete(p)):b('next','次の説明へ ›','primary',!done))+'</footer></section>'
 }
 export function renderBriefing(state,p){
  const keys=state.tutorialReady||[],total=state.hybrid?state.teams:state.teams*state.size,ready=keys.length;

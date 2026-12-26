@@ -1,8 +1,8 @@
-import {RESIDENTS, residentAt, roleInteraction} from './shelter.js?v=20261224roles';
+import {RESIDENTS, residentAt, roleInteraction} from './shelter.js?v=20261227community';
 import {qrSvg} from './qr.js?v=20261222l';
 const E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const letter=n=>String.fromCharCode(65+n);
-const art=(r)=>{const i=RESIDENTS.indexOf(r);return '<div class="portrait" style="background-image:url('+new URL(i<6?'./residents.webp':'./residents-extra.webp',import.meta.url)+');background-position:'+((i%3)*50)+'% '+(Math.floor((i%6)/3)*100)+'%"></div>'};
+const art=(r)=>{const i=RESIDENTS.indexOf(r);return '<div class="portrait" style="background-image:url('+new URL(i<6?'./residents.webp':i<12?'./residents-extra.webp':'./assets/residents-community.webp?v=20261227community',import.meta.url)+');background-position:'+((i%3)*50)+'% '+(i<12?Math.floor((i%6)/3)*100:Math.floor((i-12)/3)*100/3)+'%;background-size:300% '+(i<12?200:400)+'%"></div>'};
 export function paperMarkup(state,onlyTeam=null){
  const deck=state.scenarioMode==='standard'?'STANDARD · '+state.size+'人用・再利用可':'ROOM '+state.id+' · 今回専用';
  return state.shelter.filter(t=>onlyTeam===null||t.team===onlyTeam).map(t=>{

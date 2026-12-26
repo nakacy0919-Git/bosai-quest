@@ -1,4 +1,4 @@
-import {makeShelter,shelterApply,shelterView,releaseRole} from './shelter.js?v=20261224roles';
+import {makeShelter,shelterApply,shelterView,releaseRole} from './shelter.js?v=20261227community';
 import {STAGES,scenario} from './data.js?v=20261222d';
 export const teamName=n=>String.fromCharCode(65+n);
 export const token=()=>crypto.randomUUID().replaceAll('-','');
