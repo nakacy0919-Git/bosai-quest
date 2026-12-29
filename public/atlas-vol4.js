@@ -12,7 +12,7 @@ const colors=['#53deff','#ffd377','#59e5b7','#b8a9ff'];
 function chart(name,labels,sets,unit,baseline,kind='line'){
  const width=800,height=280,l=74,r=15,t=18,b=62,W=width-l-r,H=height-t-b;
  const all=sets.flatMap(x=>x.values).filter(Number.isFinite), max=Math.max(1,...all,...(baseline??[]).filter(Number.isFinite)), min=Math.min(0,...all);
- const y=v=>t+(max-v)/(max-min)*H,x=i=>l+(labels.length===1?W/2:i*W/(labels.length-1));
+ const y=v=>t+(max-v)/(max-min)*H,x=i=>l+(kind==='bar'?(i+.5)*W/Math.max(1,labels.length):labels.length===1?W/2:i*W/(labels.length-1));
  const ticks=Array.from({length:5},(_,i)=>min+(max-min)*i/4);
  let graphic=ticks.map(v=>'<line x1="'+l+'" y1="'+y(v)+'" x2="'+(width-r)+'" y2="'+y(v)+'" stroke="#35738e" stroke-opacity=".5"/><text x="'+(l-9)+'" y="'+(y(v)+5)+'" text-anchor="end">'+esc(n(Math.round(v*100)/100))+'</text>').join('');
  (baseline??[]).forEach((v,i)=>{if(Number.isFinite(v))graphic+='<line x1="'+l+'" x2="'+(width-r)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="'+colors[i%4]+'" stroke-dasharray="7 6" stroke-width="1.5"/>'});
@@ -26,7 +26,7 @@ function chart(name,labels,sets,unit,baseline,kind='line'){
  });if(kind!=='bar')graphic+='<path d="'+d+'" stroke="'+color+'" stroke-width="3" fill="none" stroke-linejoin="round"/>';
  });
  labels.forEach((v,i)=>{if(labels.length>9&&i%2&&i!==labels.length-1)return;graphic+='<text x="'+x(i)+'" y="'+(height-b+14)+'" transform="rotate(-28 '+x(i)+' '+(height-b+14)+')" text-anchor="end">'+esc(v)+'</text>'});
- return '<section class="v4-chart reader-unit"><h3>'+esc(name)+'</h3><div class="v4-legend">'+sets.map((s,i)=>'<span style="--series:'+colors[i%4]+'">'+esc(s.name)+' · '+esc(unit)+'</span>').join('')+(baseline?.length?'<span>破線：平年値</span>':'')+'</div><svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="'+esc(name)+'">'+graphic+'</svg><small>0起点／欠損は空白・折れ線の途切れで表示</small></section>';
+ return '<section class="v4-chart reader-unit"><h3>'+esc(name)+'</h3><div class="v4-legend">'+sets.map((s,i)=>'<span style="--series:'+colors[i%4]+'">'+esc(s.name)+' · '+esc(unit)+'</span>').join('')+(baseline?.some(Number.isFinite)?'<span>破線：平年値</span>':'')+'</div><svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="'+esc(name)+'">'+graphic+'</svg><small>0起点／欠損は空白・折れ線の途切れで表示</small></section>';
 }
 function dataTable(title,labels,sets,unit){
  return '<section class="v4-table reader-unit"><h3>'+esc(title)+'（'+esc(unit)+'）</h3><div class="table-scroll"><table><thead><tr><th>時点・項目</th>'+sets.map(s=>'<th>'+esc(s.name)+'</th>').join('')+'</tr></thead><tbody>'+labels.map((l,i)=>'<tr'+(/愛知/.test(l)?' class="aichi"':'')+'><th>'+esc(l)+'</th>'+sets.map(s=>'<td>'+n(s.values[i]??null)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></section>';

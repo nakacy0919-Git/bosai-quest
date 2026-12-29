@@ -17,6 +17,7 @@ export class AtlasReader{
  move(delta){const next=this.index+delta;if(next>=0&&next<this.pages.length)this.show(next,delta)}
  show(index,direction=0){
   this.index=index;this.page.replaceChildren(...this.pages[index].map(n=>n.cloneNode(true)));
+  this.page.classList.toggle('reader-scroll-fallback',!!this.page.querySelector('.reader-fit'));this.page.scrollTop=0;
   this.page.classList.toggle('reader-photo-page',!!this.page.querySelector('.reader-photo-layout'));
   this.page.classList.remove('reader-in-left','reader-in-right');if(direction){void this.page.offsetWidth;this.page.classList.add(direction>0?'reader-in-right':'reader-in-left')}
   const [prev,next]=this.nav.querySelectorAll('button');prev.disabled=index===0;next.disabled=index===this.pages.length-1;next.classList.toggle('more',!next.disabled);
@@ -30,7 +31,7 @@ export class AtlasReader{
    const layout=document.createElement('div');layout.className='reader-photo-layout';
    const src=[...this.source.children];const photo=src.shift().cloneNode(true),copy=document.createElement('div');copy.className='reader-photo-copy';copy.append(...src.map(n=>n.cloneNode(true)));layout.append(photo,copy);units.push(layout);
   }else units.push(...[...this.source.children].map(n=>n.cloneNode(true)));
-  this.pages=[];this.page.replaceChildren();
+  this.pages=[];this.page.classList.remove('reader-scroll-fallback');this.page.replaceChildren();
   const fits=()=>this.page.scrollHeight<=this.viewport.clientHeight+2;
   let current=[];
   const flush=()=>{if(current.length)this.pages.push(current);current=[];this.page.replaceChildren()};
@@ -68,7 +69,7 @@ export class AtlasReader{
    if(current.length){flush();if(add(el))return}
    const parts=depth<12?split(el):[];
    if(parts.length>0&&!(parts.length===1&&parts[0].outerHTML===el.outerHTML)){for(const part of parts)place(part,depth+1);return}
-   // A vector chart or photo may shrink to fit while retaining its caption.
+   // Keep an indivisible unit intact; allow local scrolling only when it cannot fit.
    el.classList.add('reader-fit');this.page.append(el);current.push(el.cloneNode(true));flush();
   };
   for(const el of units)place(el);flush();

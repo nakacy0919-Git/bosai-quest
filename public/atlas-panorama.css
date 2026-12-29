@@ -321,7 +321,7 @@ body,button,input{font-family:var(--lab-font)}
 .reader-page .detail-bar{padding:3px 5px;min-height:0}
 .reader-page .detail-bar span,.reader-page .detail-bar b{font-size:12px}
 .reader-page .donut-chart{width:min(100%,25cqh);aspect-ratio:1}
-.reader-page .table-scroll{margin:3px 0;overflow:hidden}
+.reader-page .table-scroll{margin:3px 0;overflow-x:auto}
 .reader-page table{font-size:clamp(11px,1.15vw,15px);table-layout:auto;word-break:break-word}
 .reader-page td,.reader-page th{padding:5px 7px;line-height:1.35}
 .reader-page .sources a{font-size:clamp(12px,1.1vw,15px);padding:4px 0;color:#84e7ff}
@@ -338,7 +338,9 @@ body,button,input{font-family:var(--lab-font)}
 .reader-in-left{animation:reader-left .24s cubic-bezier(.16,.85,.3,1)}
 @keyframes reader-right{from{opacity:.15;transform:translateX(25px)}to{opacity:1;transform:none}}
 @keyframes reader-left{from{opacity:.15;transform:translateX(-25px)}to{opacity:1;transform:none}}
-.reader-fit{max-height:100%;overflow:hidden}
+.reader-fit{max-height:none;overflow:visible}
+.reader-page.reader-scroll-fallback{overflow-y:auto;overscroll-behavior:contain}
+.reader-page .table-scroll{overflow-x:auto}
 .v4-chart svg{width:100%;height:min(40cqh,340px);display:block;overflow:visible}
 .v4-chart svg text{font-family:var(--lab-font);font-size:12px;fill:#caedff}
 .v4-legend{display:flex;flex-wrap:wrap;gap:5px 17px;font-size:12px;margin:4px 0}

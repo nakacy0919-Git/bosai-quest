@@ -43,3 +43,10 @@ test('archive preserves both collections and all reference links use HTTPS',()=>
 
 import {VOL4_EXHIBITS,series,vol4Detail} from '../public/atlas-vol4.js';
 test('Vol.4 retains all 16 source series and missing values, with all rooms accessible',()=>{assert.equal(VOL4_EXHIBITS.length,16);assert.equal(series[0].datasets.shindo_5_lower_plus[2],null);assert.equal(series[4].datasets.diff_2026_minus_2025[1],-13165);assert(!ROOM_SECTORS.some(s=>s.id==='mission'));for(const v of VOL4_EXHIBITS){assert(ROOM_SECTORS.some(s=>s.ids.includes(v.id)));const html=vol4Detail(v,'ja');assert(html.includes('原典未照合'));assert(html.includes('https://'));assert(!html.includes('NaN'));}});
+
+test('Vol.4 shows average legend and dashed baseline only when real normal values exist',()=>{
+ const earthquake=VOL4_EXHIBITS.find(c=>c.id==='v4_earthquakes_annual');
+ const typhoons=VOL4_EXHIBITS.find(c=>c.id==='v4_typhoons_annual');
+ assert(!vol4Detail(earthquake,'ja').includes('破線：平年値'));
+ const html=vol4Detail(typhoons,'ja');assert(html.includes('破線：平年値'));assert(html.includes('stroke-dasharray'));
+});

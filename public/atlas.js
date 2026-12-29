@@ -1,7 +1,7 @@
 import {records} from './atlas-archive.js';
-import {VOL4_EXHIBITS,vol4Preview,vol4Detail} from './atlas-vol4.js?v=lab4';
-import {AtlasReader} from './atlas-reader.js?v=lab4';
-import {ROOM_SECTORS,angleText,renderPanorama,PanoramaScene} from './atlas-panorama.js?v=lab4';
+import {VOL4_EXHIBITS,vol4Preview,vol4Detail} from './atlas-vol4.js?v=lab4-release';
+import {AtlasReader} from './atlas-reader.js?v=lab4-release';
+import {ROOM_SECTORS,angleText,renderPanorama,PanoramaScene} from './atlas-panorama.js?v=lab4-release';
 import {STAT_EXHIBITS,STAT_SOURCES,STAT_SECTORS} from './atlas-statistics.js?v=20261229observatory';
 import {statPreview,statDetail,statQuiz,checkStatQuiz,statSelect,paintLine} from './atlas-charts.js?v=lab4';
 import {GALLERY,REGION_ROWS,ATLAS_STATS as S,ATLAS_SOURCES as baseSources} from './atlas-data.js?v=20261229atlas';
@@ -87,7 +87,7 @@ function navigate(n,step=n-sector){
  next();
 }
 function rotate(step){const target=(sector+step+ROOM_SECTORS.length)%ROOM_SECTORS.length;navigate(target,step)}
-function browse(f='all',focus=true){view='list';filter=f;query='';galleryPage=0;cancelRotation();
+function browse(f='all',focus=true){if(f==='sector:library')f='archive';view='list';filter=f;query='';galleryPage=0;cancelRotation();
  const list=root.querySelector('#gallery');
  list.querySelector('input').value='';
  list.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===f)));

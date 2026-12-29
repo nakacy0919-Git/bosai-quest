@@ -1,5 +1,5 @@
 import {records} from './atlas-archive.js';
-import {VOL4_EXHIBITS} from './atlas-vol4.js?v=lab4';
+import {VOL4_EXHIBITS} from './atlas-vol4.js?v=lab4-release';
 // A procedural cylindrical observatory: no raster backdrop or rendered screenshot.
 // Screen rectangles are projected from a cylinder onto the camera plane. All charts use the same exhibit records as the detail gallery.
 import {JAPAN_RINGS} from './atlas-japan.js';
