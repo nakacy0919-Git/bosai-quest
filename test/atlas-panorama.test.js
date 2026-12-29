@@ -4,11 +4,11 @@ import {ROOM_SECTORS,geometry,planeMatrix,chartData,angleText,PANORAMA_STOPS} fr
 import {STAT_EXHIBITS} from '../public/atlas-statistics.js';
 import {GALLERY} from '../public/atlas-data.js';
 import {JAPAN_RINGS} from '../public/atlas-japan.js';
-test('panorama retains all ten directions and 62 exhibit ids, including wrap-around',()=>{
- assert.equal(ROOM_SECTORS.length,10);
- assert.equal(new Set(ROOM_SECTORS.flatMap(s=>s.ids)).size,62);
+test('panorama retains nine directions and 114 exhibit ids, including wrap-around',()=>{
+ assert.equal(ROOM_SECTORS.length,9);
+ assert.equal(new Set(ROOM_SECTORS.flatMap(s=>s.ids)).size,114);
  assert.equal(ROOM_SECTORS[2].id,'data');
- assert.equal(angleText(0),'000°');assert.equal(angleText(9),'324°');
+ assert.equal(angleText(0),'000°');assert.equal(angleText(8),'320°');
 });
 test('perspective projection preserves joined wall edges and actual depth from both sides',()=>{
  for(const [w,h] of [[1680,945],[1024,768],[390,844],[1366,768]]){
@@ -32,4 +32,21 @@ test('live graphics derive actual statistical records, not mock numbers',()=>{
  assert.equal(chartData(STAT_EXHIBITS.find(c=>c.id==='eq-felt'),'ja').rows.at(-1)[1],4456);
  assert.equal(chartData(GALLERY.find(c=>c.id==='trend'),'en').rows.at(-1)[1],4281026);
  assert(JAPAN_RINGS.length>20);assert(JAPAN_RINGS.every(r=>r.length>=4&&r.every(([x,y])=>x>=122&&x<=147&&y>=24&&y<=46)));
+});
+import {records} from '../public/atlas-archive.js';
+test('archive preserves both collections and all reference links use HTTPS',()=>{
+ assert.equal(records.length,55);
+ assert.equal(new Set(records.map(c=>c.topic)).size,19);
+ assert.deepEqual(ROOM_SECTORS[8].ids,records.map(c=>c.id));
+ for(const m of JSON.stringify(records).matchAll(/"出典URL":"([^"]+)"/g))assert.equal(new URL(m[1]).protocol,'https:');
+});
+
+import {VOL4_EXHIBITS,series,vol4Detail} from '../public/atlas-vol4.js';
+test('Vol.4 retains all 16 source series and missing values, with all rooms accessible',()=>{assert.equal(VOL4_EXHIBITS.length,16);assert.equal(series[0].datasets.shindo_5_lower_plus[2],null);assert.equal(series[4].datasets.diff_2026_minus_2025[1],-13165);assert(!ROOM_SECTORS.some(s=>s.id==='mission'));for(const v of VOL4_EXHIBITS){assert(ROOM_SECTORS.some(s=>s.ids.includes(v.id)));const html=vol4Detail(v,'ja');assert(html.includes('原典未照合'));assert(html.includes('https://'));assert(!html.includes('NaN'));}});
+
+test('Vol.4 shows average legend and dashed baseline only when real normal values exist',()=>{
+ const earthquake=VOL4_EXHIBITS.find(c=>c.id==='v4_earthquakes_annual');
+ const typhoons=VOL4_EXHIBITS.find(c=>c.id==='v4_typhoons_annual');
+ assert(!vol4Detail(earthquake,'ja').includes('破線：平年値'));
+ const html=vol4Detail(typhoons,'ja');assert(html.includes('破線：平年値'));assert(html.includes('stroke-dasharray'));
 });
