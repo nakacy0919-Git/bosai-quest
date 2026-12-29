@@ -38,7 +38,7 @@ export function statDetail(c,lang){
 export function statSelect(c,lang,root,i){
  const r=c.rows[i];if(!r)return;
  root.querySelectorAll('[data-point]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.point)===i)));
- root.querySelector('.data-point').textContent=rowLabel(r,lang)+'：'+val(c,r[2],lang)+(c.chartType==='donut'?' · '+fmt(r[2]/total(c)*100,lang)+'%':'');
+ if(root.querySelector('.data-point'))root.querySelector('.data-point').textContent=rowLabel(r,lang)+'：'+val(c,r[2],lang)+(c.chartType==='donut'?' · '+fmt(r[2]/total(c)*100,lang)+'%':'');
  if(c.chartType==='line')paintLine(c,lang,root,i);
 }
 export function paintLine(c,lang,root,selected=-1){

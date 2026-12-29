@@ -1,4 +1,5 @@
 import {records} from './atlas-archive.js';
+import {VOL4_EXHIBITS} from './atlas-vol4.js?v=lab4';
 // A procedural cylindrical observatory: no raster backdrop or rendered screenshot.
 // Screen rectangles are projected from a cylinder onto the camera plane. All charts use the same exhibit records as the detail gallery.
 import {JAPAN_RINGS} from './atlas-japan.js';
@@ -6,8 +7,8 @@ import {SECTORS,GAME_COUNTS} from './atlas-room.js?v=20261229observatory';
 import {STAT_EXHIBITS} from './atlas-statistics.js?v=20261229observatory';
 import {GALLERY,ATLAS_STATS,REGION_ROWS} from './atlas-data.js?v=20261229atlas';
 
-const order=['hazards','weather-data','data','prepare-data','shelter-data','info','parks','town','mission','library'];
-export const ROOM_SECTORS=order.map(id=>{const s=SECTORS.find(s=>s.id===id);return id==='library'?{...s,label:['災害資料集','Archive'],ids:records.map(r=>r.id)}:s});
+const order=['hazards','weather-data','data','prepare-data','shelter-data','info','parks','town','library'];
+export const ROOM_SECTORS=order.map(id=>{const s=SECTORS.find(s=>s.id===id);return id==='library'?{...s,label:['災害資料集','Archive'],ids:records.map(r=>r.id)}:{...s,ids:[...s.ids,...VOL4_EXHIBITS.filter(v=>v.sector===id).map(v=>v.id)]}});
 const byId=new Map([...STAT_EXHIBITS,...GALLERY].map(c=>[c.id,c]));
 const shortLabels={
  hazards:['地震・火災','Quake & fire'], 'weather-data':['気象・水害','Weather'], data:['統計データ','Data atlas'],
@@ -24,7 +25,7 @@ const C=['#16cfff','#ffcf68','#56e4cd','#a5c3fa','#bb99e8','#ee9a97','#72a6b7','
 const t=(lang,ja,en)=>lang==='ja'?ja:en;
 const get=(id,exhibits)=>exhibits?.find(c=>c.id===id)??byId.get(id);
 export const label=(s,lang)=>P(shortLabels[s.id]??s.label,lang);
-export const angleText=i=>String(i*360/ROOM_SECTORS.length).padStart(3,'0')+'°';
+export const angleText=i=>String(Math.round(i*360/ROOM_SECTORS.length)).padStart(3,'0')+'°';
 const circle=(a,n=ROOM_SECTORS.length)=>(a%n+n)%n;
 const keyRow=c=>c.chartType==='line'?c.rows.at(-1):c.rows.reduce((a,r)=>r[2]>a[2]?r:a);
 const sum=c=>c.rows.reduce((a,r)=>a+r[2],0);
@@ -69,11 +70,11 @@ function iconArt(type,lang){
 function sideVisualMarkup(s,exhibits,lang){
  const c=get(sideVisual[s.id],exhibits);
  if(c&&chartData(c,lang)&&['hazards','weather-data','data'].includes(s.id))return '<button class="p-side-visual" data-sector-list="'+s.id+'" aria-label="'+esc(label(s,lang))+'">'+graph(c,lang,'p-side-chart')+'</button>';
- return '<button class="p-side-visual" data-sector-list="'+s.id+'" aria-label="'+esc(label(s,lang))+'">'+iconArt(s.id,lang)+'</button>';
+ return '<button class="p-side-visual p-photo-visual" data-sector-list="'+s.id+'" aria-label="'+esc(label(s,lang))+'"><small>'+t(lang,'学習用イメージ','Illustration')+'</small></button>';
 }
 function sidePanel(s,i,exhibits,lang){
- const items=(s.id==='library'?[0,13,34,48].map(i=>records[i].id):s.ids).slice(0,4).map(id=>get(id,exhibits)).filter(Boolean);
- return '<div class="p-side-inner"><button class="p-side-title" data-sector="'+i+'" aria-label="'+esc(label(s,lang)+' '+t(lang,'へ移動','Go to'))+'"><span aria-hidden="true">'+sectorIcon(i)+'</span><b>'+esc(label(s,lang))+'</b></button><p>'+esc(P(descriptors[s.id],lang))+'</p>'+sideVisualMarkup(s,exhibits,lang)+'<div class="p-side-links">'+items.map(c=>'<button data-card="'+esc(c.id)+'">'+esc(P(c.title,lang))+'</button>').join('')+'</div><button class="p-side-all" data-sector="'+i+'">'+t(lang,'展示室へ','Explore gallery')+' </button><button class="p-side-bottom" data-sector-list="'+s.id+'" aria-label="'+esc(label(s,lang))+'"></button></div>';
+ const items=(s.id==='library'?[0,13,34,48].map(i=>records[i].id):[...s.ids.filter(id=>id.startsWith('v4_')).slice(0,2),...s.ids.filter(id=>!id.startsWith('v4_'))]).slice(0,3).map(id=>get(id,exhibits)).filter(Boolean);
+ return '<div class="p-side-inner"><button class="p-side-title" data-sector="'+i+'" aria-label="'+esc(label(s,lang)+' '+t(lang,'へ移動','Go to'))+'"><span aria-hidden="true">'+sectorIcon(i)+'</span><b>'+esc(label(s,lang))+'</b></button><p>'+esc(P(descriptors[s.id],lang))+'</p>'+sideVisualMarkup(s,exhibits,lang)+'<div class="p-side-links">'+items.map(c=>'<button data-card="'+esc(c.id)+'">'+esc(P(c.title,lang))+'</button>').join('')+'</div><button class="p-side-all" data-sector-list="'+s.id+'">'+t(lang,'展示室へ','Explore gallery')+' </button></div>';
 }
 function hub(s,exhibits,lang,page,counts){
  const isData=s.id==='data',isHaz=s.id==='hazards';
@@ -94,7 +95,9 @@ function hub(s,exhibits,lang,page,counts){
   left=entries.slice(0,3).map(c=>'<button class="p-exhibit-row" data-card="'+esc(c.id)+'"><b>'+esc(P(c.title,lang))+'</b><small>'+esc(P(c.question,lang))+'</small></button>').join('');
   right=entries.slice(3,6).map(c=>'<button class="p-exhibit-row" data-card="'+esc(c.id)+'"><b>'+esc(P(c.title,lang))+'</b><small>'+esc(P(c.question,lang))+'</small></button>').join('')||'<button class="p-exhibit-row" data-sector-list="'+esc(s.id)+'">'+t(lang,'すべての展示を見る','See all exhibits')+'</button>';
  }
- center='<div class="p-map-zone '+(map?'':'p-symbol-zone')+'">'+(map?'<canvas class="p-japan" data-japan aria-hidden="true"></canvas>':iconArt(s.id,lang))+'<div class="p-map-copy"><h1>'+esc(titles[0])+(titles[1]?'<br>'+esc(titles[1]):'')+'</h1><p>'+esc(isData?t(lang,'地震・火災・気象・水害などの公表データから、日本の災害の実態と備えを学ぶ。','Explore published data on disasters and preparedness in Japan.'):P(descriptors[s.id],lang))+'</p></div><button class="p-all-exhibits" '+(isData?'data-stat-gallery':'data-sector-list="'+esc(s.id)+'"')+'>'+esc(isData?t(lang,'統計データを探索','Explore statistics'):t(lang,'この展示室の全データ','All in this gallery'))+' </button>'+(map?'<small class="p-map-note">'+t(lang,'地図：Natural Earth（概略・危険箇所の表示ではありません）','Map: Natural Earth (overview, not a hazard map)')+'</small>':'')+'</div>';
+ const v4=entries.filter(c=>c.vol4);
+ if(v4.length){const link=c=>'<button class="p-exhibit-row p-v4-link" data-card="'+esc(c.id)+'"><small>VOL.4</small><b>'+esc(P(c.title,lang))+'</b></button>';if(!stats.length&&!isData&&!isHaz){right=v4.slice(0,3).map(link).join('')+entries.filter(c=>!c.vol4).slice(3,4).map(c=>'<button class="p-exhibit-row" data-card="'+esc(c.id)+'"><b>'+esc(P(c.title,lang))+'</b></button>').join('')}else{right=right.replace(/<button(?:(?!<button)[\s\S])*?<\/button>$/,'')+link(v4[0])}}
+ center='<div class="p-map-zone '+(map?'':'p-symbol-zone')+'">'+(map?'<canvas class="p-japan" data-japan aria-hidden="true"></canvas>':'<div class="p-hub-photo"><small>'+t(lang,'学習用イメージ','Illustration')+'</small></div>')+'<div class="p-map-copy"><h1>'+esc(titles[0])+(titles[1]?'<br>'+esc(titles[1]):'')+'</h1><p>'+esc(isData?t(lang,'地震・火災・気象・水害などの公表データから、日本の災害の実態と備えを学ぶ。','Explore published data on disasters and preparedness in Japan.'):P(descriptors[s.id],lang))+'</p></div><button class="p-all-exhibits" '+(isData?'data-stat-gallery':'data-sector-list="'+esc(s.id)+'"')+'>'+esc(isData?t(lang,'統計データを探索','Explore statistics'):t(lang,'この展示室の全データ','All in this gallery'))+' </button>'+(map?'<small class="p-map-note">'+t(lang,'地図：Natural Earth（概略・危険箇所の表示ではありません）','Map: Natural Earth (overview, not a hazard map)')+'</small>':'')+'</div>';
  const strip='<div class="p-hub-strip"><button data-browse-all><i>▧</i><div><strong>'+counts.exhibits+'</strong> '+t(lang,'展示','exhibits')+'<small>'+t(lang,'防災の学習コンテンツ','Learning exhibits')+'</small></div></button><button data-stat-gallery><i>▥</i><div><strong>'+counts.stats+'</strong> '+t(lang,'統計','data')+'<small>'+t(lang,'比較・分析できる資料','Compare & analyze')+'</small></div></button><button data-sector-list="library"><i>◎</i><div><strong>'+records.length+'</strong> '+t(lang,'資料','records')+'<small>'+t(lang,'災害資料集','Archive')+'</small></div></button></div>';
  return '<div class="p-hub"><div class="p-hub-content"><div class="p-hub-left">'+left+'</div>'+center+'<div class="p-hub-right">'+right+'</div></div>'+strip+'</div>';
 }
@@ -104,12 +107,7 @@ function polygonSlice(a,b){
  return 'polygon('+points.map(([x,y])=>x.toFixed(2)+'% '+y.toFixed(2)+'%').join(',')+')';
 }
 function compass(sector,lang){
- return ROOM_SECTORS.map((s,i)=>{
-  // Selected segment is nearest the viewer, others retain their true circular order.
-  const a=Math.PI/2+(i-sector)*2*Math.PI/ROOM_SECTORS.length;
-  const d=Math.PI/ROOM_SECTORS.length;const [x,y]=ellipsePoint(a,.71);
-  return '<button class="p-compass-segment" data-sector="'+i+'" aria-pressed="'+(i===sector)+'" aria-label="'+esc(label(s,lang))+'" style="--wedge:'+polygonSlice(a-d+.014,a+d-.014)+';--lx:'+x.toFixed(2)+'%;--ly:'+y.toFixed(2)+'%"><span><small>'+(i+1)+'</small>'+esc(label(s,lang))+'</span></button>';
- }).join('');
+ return ROOM_SECTORS.map((s,i)=>'<button class="p-compass-segment" data-sector="'+i+'" aria-pressed="'+(i===sector)+'" aria-label="'+esc(label(s,lang))+'"><i>'+sectorIcon(i)+'</i><span>'+esc(label(s,lang))+'</span></button>').join('');
 }
 export function renderPanorama(room,{sector,page,exhibits,lang,direction=0}){
  const s=ROOM_SECTORS[sector],counts={exhibits:exhibits.length,stats:exhibits.filter(c=>c.group==='data').length};
@@ -122,7 +120,7 @@ export function renderPanorama(room,{sector,page,exhibits,lang,direction=0}){
  room.querySelector('#compass').innerHTML=compass(sector,lang);
  
  const rail=room.querySelector('#compass'),active=rail.querySelector('[aria-pressed=true]');
- rail.scrollLeft=active.offsetLeft-(rail.clientWidth-active.offsetWidth)/2;
+ if(rail.scrollWidth>rail.clientWidth)rail.scrollLeft=active.offsetLeft-(rail.clientWidth-active.offsetWidth)/2;
  room.querySelector('.p-sector-current').textContent=label(s,lang);
  room.querySelector('.p-mobile-sector').textContent=label(s,lang);
  room.querySelector('.p-mobile-list').innerHTML=s.ids.map(id=>get(id,exhibits)).filter(Boolean).map(c=>'<button data-card="'+esc(c.id)+'"><b>'+esc(P(c.title,lang))+'</b></button>').join('');
@@ -263,7 +261,7 @@ export class PanoramaScene{
  }
  destroy(){cancelAnimationFrame(this.frame);this.resize.disconnect()}
  setMotion(enabled){this.enabled=enabled;this.room.classList.toggle('p-no-motion',!enabled);this.layout(0);this.paint(0)}
- refresh(direction=0){this.direction=direction;this.start=performance.now();this.layout(0);this.paint(0);this.paintContent()}
+ refresh(direction=0){this.direction=direction;this.start=performance.now();this.layout(direction&&this.enabled&&!this.reduced?.matches?Math.sign(direction)*.21:0);this.paint(0);this.paintContent()}
  layout(yaw){
   const w=this.space.clientWidth,h=this.space.clientHeight;if(!w||!h)return;
   this.geo=geometry(w,h,yaw);const planes=this.room.querySelectorAll('.p-plane');
@@ -272,7 +270,7 @@ export class PanoramaScene{
  paint(time){const w=this.space.clientWidth,h=this.space.clientHeight;if(!w||!h||!this.geo)return;const g=resizeCanvas(this.canvas,w,h);drawRoom(g,w,h,this.geo,time)}
  paintContent(){this.room.querySelectorAll('[data-graph]').forEach(c=>{const data=get(c.dataset.graph,this.exhibits);if(data)drawChart(c,data,this.lang)});this.room.querySelectorAll('[data-art]').forEach(c=>drawArt(c,c.dataset.art));this.room.querySelectorAll('[data-japan]').forEach(c=>drawJapan(c,c.closest('.p-compass-core')!==null))}
  animate(now){if(!this.geo)return;
-  const progress=Math.min(1,(now-this.start)/550),yaw=this.direction?(1-progress)**3*Math.sign(this.direction)*.04:0;
+  const duration=this.room.classList.contains('p-rotating')?260:420;const progress=Math.min(1,(now-this.start)/duration),yaw=this.direction?(1-progress)**2*Math.sign(this.direction)*.21:0;
   if(this.direction){this.layout(yaw);if(progress===1){this.direction=0;this.paintContent()}}
   this.paint(now/1000);
  }
@@ -280,5 +278,5 @@ export class PanoramaScene{
 
 function sectorIcon(i){
  const paths=['M1 12H6L9 3L13 21L16 9L18 12H23','M6 15A5 5 0 0 1 6 5A7 7 0 0 1 19 8A4 4 0 0 1 19 16M8 14L6 20M14 14L12 20M20 14L18 20','M3 3V21H22M7 16V12M13 16V5M19 16V9','M2 11L12 2L22 11M5 9V21H19V9M10 21V14H14V21','M2 9L12 3L22 9L12 15ZM6 12V18Q12 22 18 18V12M22 9V17','M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12M2 12H22M12 2Q3 12 12 22Q21 12 12 2','M12 2L4 12H7L2 18H22L17 12H20ZM12 18V22','M3 21V8H10V21M10 21V3H21V21ZM14 8H17M14 13H17','M9 3H15V9H21V15H15V21H9V15H3V9H9Z','M2 4Q8 3 12 6Q16 3 22 4V19Q16 18 12 21Q8 18 2 19ZM12 6V21'];
- return '<svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[i]+'"/></svg>'
+ return '<svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[i===8?9:i]+'"/></svg>'
 }
