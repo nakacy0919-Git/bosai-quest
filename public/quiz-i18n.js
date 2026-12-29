@@ -1,4 +1,4 @@
-import {plain,LANGUAGES} from './quiz-bank.js?v=20261226learning';
+import {plain,LANGUAGES} from './quiz-bank.js?v=20261229atlas';
 export {LANGUAGES};
 const lines=`
 命を守る知識。|Knowledge that saves lives.|守护生命的知识。|Conhecimento que salva vidas.|Kiến thức bảo vệ sự sống.
@@ -136,6 +136,12 @@ const lines=`
 日本語の全問題|All Japanese questions|全部日语题|Todas as questões em japonês|Tất cả câu hỏi tiếng Nhật
 この問題は日本語版のみです。|This question is currently Japanese-only.|此题目前仅有日语版。|Esta questão só está em japonês.|Câu này hiện chỉ có tiếng Nhật.
 学習用の図（実際の標識・地図ではありません）|Practice diagram (not an official sign or map)|学习示意图（非官方标志或地图）|Figura de treino (não é placa ou mapa oficial)|Hình luyện tập (không phải biển/bản đồ chính thức)
+身近なまちの防災設備|Disaster-ready town|身边的防灾设施|Prevenção na cidade|Thiết bị phòng thiên tai quanh ta
+公園・学校・道の駅の工夫|Parks, schools and roadside stations|公园、学校与道路驿站|Parques, escolas e estações rodoviárias|Công viên, trường học và trạm dừng
+多言語防災・データ|Multilingual alerts & data|多语言防灾与数据|Alertas multilíngues e dados|Cảnh báo đa ngôn ngữ và dữ liệu
+Safety tips・外国人住民の統計|Safety tips and foreign resident data|Safety tips 与外国居民统计|Safety tips e dados de residentes estrangeiros|Safety tips và số liệu cư dân nước ngoài
+防災ギャラリー|Disaster Atlas|防灾图鉴|Atlas de prevenção|Atlas phòng thiên tai
+まちの設備・多言語アプリ・統計を写真とグラフで学ぶ|Explore town facilities, multilingual apps and statistics|通过图像和图表认识设施、多语言应用与统计|Explore instalações, aplicativos e estatísticas|Khám phá thiết bị, ứng dụng và số liệu
 教育用の架空の場面です。実際の災害時は自治体・気象庁などの最新情報に従ってください。|Fictional learning scenarios. In a real disaster, follow current official local and JMA guidance.|虚构学习情境。实际灾害时请遵循当地政府及气象厅的最新信息。|Cenários fictícios. Em desastres reais, siga as orientações atuais das autoridades locais e da JMA.|Tình huống học tập giả định. Khi có thiên tai thật, theo hướng dẫn mới của chính quyền địa phương và JMA.
 `.trim().split('\n').map(x=>x.split('|'));
 const dictionary=new Map(lines.map(row=>[row[0],row.slice(1)]));

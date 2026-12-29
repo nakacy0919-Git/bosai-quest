@@ -754,3 +754,8 @@ dialog:has(.join-wizard){width:min(540px,calc(100% - 24px));max-height:92dvh;pad
 .practice-next-step.complete{background:#dcefe3;border-color:#81aa92}.practice-action-meter{display:flex;gap:4px}.practice-action-meter i{height:4px;flex:1;background:#deD7c1;border-radius:3px}.practice-action-meter i.done{background:#367c68}.practice-action-meter i.active{background:#ce9e3f}
 .practice-instructions summary{font-weight:700;cursor:pointer}.practice-content{min-height:0}
 @media(max-width:600px){.practice-next-step{margin:0 10px 4px;padding:7px 9px}.practice-next-step b{font-size:13px}}
+
+/* BOSAI ATLAS navigation */
+.title-menu .atlas-option{display:grid;text-decoration:none;text-align:left;border-color:#c8d6c9;background:linear-gradient(110deg,#e8f1ed,#f6f1e0);color:#214f45}
+.title-menu .atlas-option .title-menu-icon{background:#d2e8dd;color:#285e4b}
+.title-menu .atlas-option:hover{filter:brightness(1.05)}
