@@ -119,7 +119,7 @@ export function renderPanorama(room,{sector,page,exhibits,lang,direction=0}){
   panels+='<section class="p-plane '+(offset===0?'p-center':'p-side')+'" data-area="'+ss.id+'" data-slot="'+slot+'" aria-label="'+esc(label(ss,lang))+'">'+(offset===0?hub(ss,exhibits,lang,page,counts):sidePanel(ss,i,exhibits,lang))+'</section>';
  }
  room.querySelector('.p-panels').innerHTML=panels;
- room.querySelector('#compass').innerHTML=compass(sector,lang)+'<div class="p-compass-core"><canvas data-japan aria-hidden="true"></canvas></div>';
+ room.querySelector('#compass').innerHTML=compass(sector,lang);
  
  const rail=room.querySelector('#compass'),active=rail.querySelector('[aria-pressed=true]');
  rail.scrollLeft=active.offsetLeft-(rail.clientWidth-active.offsetWidth)/2;
@@ -196,7 +196,11 @@ function drawChart(canvas,c,lang){
  if(d.type==='bar'){
   const shown=rows.slice(0,5),max=d.max??Math.max(...rows.map(r=>r[1]));const fs=Math.min(12,Math.max(8,h/(shown.length*1.7))),barH=h/shown.length;
   g.font='600 '+fs+'px system-ui';g.textBaseline='middle';
-  shown.forEach(([name,v],i)=>{let label=String(name);while(g.measureText(label).width>w*.39&&label.length>2)label=label.slice(0,-2)+'…';g.fillStyle='#c5e2f0';g.fillText(label,0,(i+.5)*barH);const x=w*.43,bw=w*.36;g.fillStyle='#0b2b43';g.fillRect(x,i*barH+barH*.18,bw,barH*.63);const grad=g.createLinearGradient(x,0,x+bw,0);grad.addColorStop(0,'#138dc2');grad.addColorStop(1,'#ffcf68');g.fillStyle=grad;g.fillRect(x,i*barH+barH*.18,bw*v/max,barH*.63);g.fillStyle='#fff0b9';g.textAlign='right';g.fillText(formatAxis(v,lang),w-1,(i+.5)*barH);g.textAlign='left'});
+  shown.forEach(([name,v],i)=>{const label=String(name),x=w*.52,bw=w*.28;
+   g.fillStyle='#d4efff';
+   const lines=g.measureText(label).width>x-5&&barH>=fs*2.3?[label.slice(0,Math.ceil(label.length/2)),label.slice(Math.ceil(label.length/2))]:[label];
+   lines.forEach((line,j)=>g.fillText(line,0,(i+.5)*barH+(j-(lines.length-1)/2)*fs*1.1,x-4));
+   g.fillStyle='#0b2b43';g.fillRect(x,i*barH+barH*.18,bw,barH*.63);const grad=g.createLinearGradient(x,0,x+bw,0);grad.addColorStop(0,'#138dc2');grad.addColorStop(1,'#ffcf68');g.fillStyle=grad;g.fillRect(x,i*barH+barH*.18,bw*v/max,barH*.63);g.fillStyle='#fff0b9';g.textAlign='right';g.fillText(formatAxis(v,lang),w-1,(i+.5)*barH,w*.19);g.textAlign='left'});
   return;
  }
  const left=Math.min(33,w*.18),right=8,top=6,bottom=h-15,max=d.max??Math.max(...rows.map(r=>r[1]))*1.12;
@@ -206,7 +210,7 @@ function drawChart(canvas,c,lang){
  const grad=g.createLinearGradient(0,top,0,bottom);grad.addColorStop(0,'#14bfff88');grad.addColorStop(1,'#0aa6ee04');
  g.beginPath();g.moveTo(xx(0),bottom);rows.forEach((r,i)=>g.lineTo(xx(i),yy(r[1])));g.lineTo(xx(rows.length-1),bottom);g.closePath();g.fillStyle=grad;g.fill();
  stroke(g,rows.map((r,i)=>[xx(i),yy(r[1])]),'#28dbff',1.8,4);
- rows.forEach((r,i)=>{g.beginPath();g.arc(xx(i),yy(r[1]),2.7,0,Math.PI*2);g.fillStyle='#041c31';g.fill();g.strokeStyle='#75f1ff';g.lineWidth=1.2;g.stroke();if(rows.length<=5||i===0||i===rows.length-1){g.fillStyle='#9ccce0';g.textAlign=i===0?'left':i===rows.length-1?'right':'center';g.fillText(String(r[0]).slice(0,6),xx(i),h-5)}});
+ rows.forEach((r,i)=>{g.beginPath();g.arc(xx(i),yy(r[1]),2.7,0,Math.PI*2);g.fillStyle='#041c31';g.fill();g.strokeStyle='#75f1ff';g.lineWidth=1.2;g.stroke();if((rows.length<=5&&w-left-right>rows.length*35)||i===0||i===rows.length-1){g.fillStyle='#9ccce0';g.textAlign=i===0?'left':i===rows.length-1?'right':'center';g.fillText(String(r[0]).slice(0,6),xx(i),h-5)}});
 }
 function drawJapan(canvas,mini=false){
  const w=canvas.clientWidth,h=canvas.clientHeight;if(w<2||h<2)return;const g=resizeCanvas(canvas,w,h);

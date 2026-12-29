@@ -228,3 +228,10 @@ dialog::backdrop{background:#001020b8;backdrop-filter:blur(6px)}
 .field i{display:block;height:7px;margin-top:8px;background:linear-gradient(90deg,#277ae5,#3fffe8);box-shadow:0 0 8px #0bd6ff66}
 @media(max-width:820px) and (orientation:portrait),(max-width:600px){#room .p-nav-floor{height:74px;bottom:auto;position:sticky;top:0}#gallery,#atlasDetail{width:96vw;max-width:96vw}#gallery .gallery-head{padding-right:0}.field{display:block}.field b{display:block}.sheet{padding:9px}}
 @media(prefers-reduced-motion:reduce){.p-map-zone .pin{animation:none}}
+#detailBody .track{background:#153f5a}#detailBody .track i{background:linear-gradient(90deg,#1889e4,#4beada)}
+#detailBody .bar-row{grid-template-columns:minmax(90px,35%) 1fr auto}
+#detailBody :is(.data-point,.action-note,.donut-chart>div,.insight,.callout){background:#0b2842;color:#d9faff}
+#gallery .filters button[aria-pressed=true]{background:#124d77;border-color:#5be3ff}
+#gallery .filters button{border-radius:4px;background:#092841}
+#room .lab-top nav{background:#03152a88}
+@media(max-width:600px){.p-hub-left button,.p-hub-right button{min-height:112px}.p-hub-left,.p-hub-right{min-height:350px}.p-hub-content{grid-template-rows:260px minmax(350px,auto)}.p-hub-strip{min-height:72px}.p-hub-strip i{display:none}.lab-top nav{gap:1px}.lab-top nav button,.lab-top nav a{padding:6px 4px}}

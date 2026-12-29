@@ -1,5 +1,5 @@
 import {records} from './atlas-archive.js';
-import {ROOM_SECTORS,angleText,renderPanorama,PanoramaScene} from './atlas-panorama.js?v=lab2';
+import {ROOM_SECTORS,angleText,renderPanorama,PanoramaScene} from './atlas-panorama.js?v=lab3';
 import {STAT_EXHIBITS,STAT_SOURCES,STAT_SECTORS} from './atlas-statistics.js?v=20261229observatory';
 import {statPreview,statDetail,statQuiz,checkStatQuiz,statSelect,paintLine} from './atlas-charts.js?v=20261229observatory';
 import {GALLERY,REGION_ROWS,ATLAS_STATS as S,ATLAS_SOURCES as baseSources} from './atlas-data.js?v=20261229atlas';
@@ -93,17 +93,29 @@ function dataDetail(c){
  return '<div class="big-stat"><strong>15</strong><span>'+tr('言語版（14か国語）','language versions (14 languages)')+'</span><small>'+dates.app()+'</small></div><div class="language-chips detail">'+S.app.languageNames.map(n=>'<span>'+esc(n)+'</span>').join('')+'</div><p>'+tr('中国語は簡体字・繁体字を別々の言語版として数えています。','Simplified and Traditional Chinese are counted as separate versions.')+'</p><div class="action-note">'+tr('言語を選べることだけでなく、通知を受け取れる設定、理解できる伝え方、別の情報手段も確認しましょう。','Check not only language choice but notifications, understandable communication and backup sources.')+'</div>';
 }
 function archiveDetail(c){
+ const series={
+  'doc-9-0':['火災の分類（件）',()=>Object.entries(c.item.火災の分類).map(([k,v])=>[k,v.件数])],
+  'doc-10-0':['地震保険の世帯加入率（％）',()=>Object.entries(c.item.都道府県の例).map(([k,v])=>[k,v['世帯加入率（％）']])],
+  'doc-6-0':['学校の防災設備（％）',()=>Object.entries(c.item['防災設備（2024年11月・％）'])],
+  'doc-5-0':['3日分以上の備蓄（％）',()=>Object.entries(c.item['内閣府調査（2025年8月）']['3日分以上の備蓄（％）'])]
+ }[c.id];
+ let chart='';
+ if(series){
+  const rows=series[1]().filter(r=>Number.isFinite(r[1]));
+  if(rows.length)chart='<section class="sheet"><h3>'+esc(series[0])+'</h3>'+barRows(rows,series[0].includes('％')?100:Math.max(...rows.map(r=>r[1])))+'</section>';
+ }
+ 
  function group(obj,heading=""){
  const entries=Object.entries(obj), pct=/％|割合|備蓄|調査|話し合|拡散|対策|回答|理由/.test(heading)&&entries.length>1&&entries.every(([k])=>!/[件人年数]|活火山数/.test(k))&&entries.every(([,v])=>typeof v==='number'&&v>=0&&v<=100);
  return entries.map(([key,v])=>{
- const k=Array.isArray(obj)?v?.名称||v?.原因||String(+key+1):key;
+ const k=key==='title'?'調査名':Array.isArray(obj)?v?.名称||v?.原因||String(+key+1):key;
  if(v&&typeof v==='object')return '<section class="sheet"><h3>'+esc(k)+'</h3>'+group(v,k)+'</section>';
  const val=typeof v==='boolean'?(v?'あり':'なし'):v;
  const value=key==='出典URL'&&/^https:\/\//.test(v)?'<a target="_blank" rel="noopener noreferrer" href="'+esc(v)+'">'+esc(new URL(v).hostname)+'</a>':esc(val);
  return '<div class="field"><b>'+esc(k)+'</b><span>'+value+(pct?'<i style="width:'+v+'%"></i>':'')+'</span></div>'
  }).join('')
  }
- return '<div class="notice">'+tr('提供資料（2026年12月編集）｜原典未照合。数値・想定は資料記載時点のものです。','Japanese reference · Dec 2026 · Not independently verified.')+'</div>'+group(c.item)
+ return '<div class="notice">'+tr('提供資料（2026年12月編集）｜原典未照合。数値・想定は資料記載時点のものです。','Japanese reference · Dec 2026 · Not independently verified.')+'</div>'+chart+group(c.item)
 }
 function show(id,trigger){
  const c=EXHIBITS.find(x=>x.id===id);if(!c)return;
