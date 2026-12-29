@@ -1,3 +1,4 @@
+import {ROOM_SECTORS,angleText,renderPanorama,PanoramaScene} from './atlas-panorama.js?v=20261229panorama';
 import {STAT_EXHIBITS,STAT_SOURCES,STAT_SECTORS} from './atlas-statistics.js?v=20261229observatory';
 import {statPreview,statDetail,statQuiz,checkStatQuiz,statSelect,paintLine} from './atlas-charts.js?v=20261229observatory';
 import {GALLERY,REGION_ROWS,ATLAS_STATS as S,ATLAS_SOURCES as baseSources} from './atlas-data.js?v=20261229atlas';
@@ -11,7 +12,7 @@ let resizeObserver=null;
 const root=document.querySelector('#atlas'),dialog=document.querySelector('#atlasDetail'),body=document.querySelector('#detailBody');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const initialGroup=new URLSearchParams(location.search).get('group');
-let sector=initialGroup==='data'?2:initialGroup==='info'?3:Math.max(0,SECTORS.findIndex(s=>s.id==='hazards')),page=0,view='room',lang='ja',filter=['town','info','data'].includes(initialGroup)?initialGroup:'all',query='',opener=null,activeExhibit=null,miniAttempt=0;
+let sector=Math.max(0,ROOM_SECTORS.findIndex(s=>s.id===(initialGroup==='info'?'info':initialGroup==='town'?'town':'data'))),page=0,view='room',lang='ja',filter='all',query='',opener=null,activeExhibit=null,miniAttempt=0,scene=null,motion=true;
 try{lang=localStorage.getItem('bq-atlas-lang')==='en'?'en':'ja'}catch{}
 const tr=(ja,en)=>lang==='ja'?ja:en;
 const pair=a=>a[lang==='ja'?0:1],fmt=n=>Number(n).toLocaleString(lang==='ja'?'ja-JP':'en-US');
@@ -36,39 +37,37 @@ function preview(c){
 }
 function card(c){return '<button class="tile" '+(c.sector?'data-zone="'+c.sector+'" ':'')+'type="button" data-card="'+esc(c.id)+'" aria-label="'+esc(pair(c.title)+' – '+tr('詳しく見る','Explore'))+'">'+ (c.chart?preview(c):c.quizCount?'<div class="catalog-preview"><span>'+esc(c.icon)+'</span><strong>'+c.quizCount+'</strong><small>'+tr(c.group==='library'?'収録問題':'収録項目',c.group==='library'?'questions':'items')+'</small></div>':photo(c.photo))+'<div class="tile-copy"><span class="category">'+esc(sectorLabel(c))+'</span><h3>'+esc(pair(c.title))+'</h3><p>'+esc(pair(c.question))+'</p><span class="tile-more">'+tr('詳しく見る','Explore')+' <b aria-hidden="true">↗</b></span></div></button>'}
 function shell(){
+ scene?.destroy();scene=null;
  document.documentElement.lang=lang;
- document.title=tr('BOSAI ATLAS | 防災ギャラリー','BOSAI ATLAS | Disaster preparedness gallery');
- document.querySelector('#quizLink').textContent=tr('クイズ','Quiz');document.querySelector('#langToggle').textContent=tr('EN','日本語');document.querySelector('#closeDetail').setAttribute('aria-label',tr('閉じる','Close'));
- root.innerHTML='<section class="room-intro"><div><p class="eyebrow">BOSAI ATLAS / DATA EXPLORER</p><h1>'+tr('360° 防災データラボ','360° Disaster Data Lab')+'</h1><p>'+tr('公的統計から、災害の実態と私たちの備えを読み解く。','Explore how disasters affect us and how we prepare, through official statistics.')+'</p></div><div class="mode-switch"><button data-view="room" aria-pressed="'+(view==='room')+'">'+tr('◉ 360° 展示','◉ 360° room')+'</button><button data-view="list" aria-pressed="'+(view==='list')+'">'+tr('▦ 一覧・検索','▦ Browse & search')+'</button></div></section><section class="observatory-hud" aria-label="'+tr('展示概要','Exhibition overview')+'"><div class="hud-stat"><b>'+EXHIBITS.length+'</b><span>'+tr('展示','Exhibits')+'</span></div><button class="hud-stat hud-action" data-stat-gallery><b>'+dataCount+'</b><span>'+tr('統計展示 ↗','Data exhibits ↗')+'</span></button><div class="hud-stat"><b>'+SECTORS.length+'</b><span>'+tr('展示エリア','Galleries')+'</span></div><div class="hud-source"><i></i><div><b>'+tr('公的統計を収録','Official data')+'</b><small>'+tr('基準日・出典付き／2026年12月確認','Dated & sourced / Dec. 2026')+'</small></div></div></section><section id="room" '+(view==='list'?'hidden':'')+' aria-label="'+tr('360度展示室','360-degree exhibition room')+'"><div class="room-navigation"><button class="turn" data-turn="-1" aria-label="'+tr('左へ回転','Turn left')+'">❮</button><div class="sector-heading"><span id="sectorAngle"></span><h2 id="sectorTitle"></h2></div><button class="turn" data-turn="1" aria-label="'+tr('右へ回転','Turn right')+'">❯</button></div><div class="room-space" id="roomSpace"><div class="room-ceiling"></div><div class="room-floor"></div><div class="wall wall-left" id="leftWall"></div><div class="wall wall-right" id="rightWall"></div><div class="room-monitors" id="monitors"></div></div><div class="room-controls"><div class="compass" id="compass"></div><div class="room-page" id="roomPage"></div></div><div class="room-meta"><span>'+EXHIBITS.length+' '+tr('展示モニター','exhibit monitors')+' · '+GAME_COUNTS.questions+' '+tr('収録クイズ','quiz questions')+'</span><span>'+tr('← → キー・スワイプでも回転','Arrow keys or swipe to turn')+'</span><span>'+tr('画像は学習用イメージ','Illustrative images')+'</span></div></section><section id="gallery" class="gallery" '+(view==='room'?'hidden':'')+'><div class="gallery-head"><div><h2>'+tr('全展示・検索','All exhibits')+'</h2><p>'+tr('画像・統計・ゲーム資料から探す。','Browse imagery, statistics and game exhibits.')+'</p></div><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="'+tr('設備・言葉を検索','Search topics')+'" aria-label="'+tr('ギャラリーを検索','Search gallery')+'" value="'+esc(query)+'"></label></div><div class="filters" aria-label="'+tr('カテゴリー','Categories')+'">'+Object.entries({...labels(),...Object.fromEntries(STAT_SECTORS.map(s=>[s.id,pair(s.label)]))}).map(([key,label])=>'<button data-filter="'+key+'" aria-pressed="'+(filter===key)+'">'+esc(label)+'</button>').join('')+'</div><div class="results-heading"><span id="resultCount" aria-live="polite"></span><span>'+tr('画像は学習用の生成イメージ','AI-generated learning illustrations')+'</span></div><div id="tiles"></div></section><footer><p>'+tr('統計確認日：2026年12月29日。公表資料の基準日時点の値であり、リアルタイム値ではありません。ゲーム資料は架空の学習設定です。','Sources checked Dec. 29, 2026. Published snapshots, not live data. Game exhibits are fictional learning scenarios.')+'</p><p>'+tr('実際の災害時は自治体等の最新情報に従ってください。','In an emergency, follow current official guidance.')+'</p></footer>';
- renderRoom();
-
- renderTiles();
+ document.title=tr('BOSAI ATLAS | 防災データラボ','BOSAI ATLAS | Disaster Data Lab');
+ document.body.classList.toggle('atlas-room-mode',view==='room');
+ document.body.classList.toggle('atlas-list-mode',view==='list');
+ document.querySelector('.brand span').textContent=tr('防災データラボ','Disaster Data Lab');
+ document.querySelector('#quizLink').textContent=tr('クイズ','Quiz');
+ document.querySelector('#langToggle').textContent=tr('EN','日本語');
+ document.querySelector('#homeLink').textContent=tr('⌂ ホーム','⌂ Home');
+ document.querySelector('#browseToggle').textContent=view==='room'?tr('⌕ 検索','⌕ Search'):tr('◉ 360° 展示','◉ 360° room');
+ document.querySelector('#closeDetail').setAttribute('aria-label',tr('閉じる','Close'));
+ updateMotion();
+ root.innerHTML='<section id="room" class="p-observatory" '+(view==='list'?'hidden':'')+' aria-label="'+tr('360度防災データ展示室','360-degree disaster data observatory')+'"><div id="roomSpace"><canvas class="p-room-canvas" aria-hidden="true"></canvas><div class="p-panels"></div></div><div class="p-nav-floor"><button class="p-turn" data-turn="-1" aria-label="'+tr('左へ回転','Turn left')+'">‹</button><div class="p-compass" id="compass" aria-label="'+tr('展示室を選ぶ','Select gallery')+'"></div><button class="p-turn" data-turn="1" aria-label="'+tr('右へ回転','Turn right')+'">›</button><div class="p-angle"></div><div class="p-sector-current" aria-live="polite"></div></div><div class="p-mobile-sector"></div><div class="p-mobile-list"></div><div class="p-room-instructions">'+tr('← → キー・スワイプで360°回転','Arrow keys or swipe to rotate')+'</div><div class="p-room-help"></div></section><section id="gallery" class="gallery" '+(view==='room'?'hidden':'')+'><div class="gallery-head"><div><h2>'+tr('全展示・検索','All exhibits')+'</h2><p>'+tr('画像・統計・ゲーム資料から探す。','Browse imagery, statistics and game exhibits.')+'</p></div><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="'+tr('設備・言葉を検索','Search topics')+'" aria-label="'+tr('ギャラリーを検索','Search gallery')+'" value="'+esc(query)+'"></label></div><div class="filters" aria-label="'+tr('カテゴリー','Categories')+'">'+Object.entries({...labels(),...Object.fromEntries(ROOM_SECTORS.map(v=>['sector:'+v.id,pair(v.label)]))}).map(([key,label])=>'<button data-filter="'+key+'" aria-pressed="'+(filter===key)+'">'+esc(label)+'</button>').join('')+'</div><div class="results-heading"><span id="resultCount" aria-live="polite"></span><span>'+tr('画像は学習用イメージ','Illustrative learning images')+'</span></div><div id="tiles"></div><footer><p>'+tr('統計確認日：2026年12月29日。公表資料の基準日時点の値であり、リアルタイム値ではありません。ゲーム資料は架空の学習設定です。','Sources checked Dec. 29, 2026. Published snapshots, not live data. Game exhibits are fictional learning scenarios.')+'</p><p>'+tr('実際の災害時は自治体等の最新情報に従ってください。','In an emergency, follow current official guidance.')+'</p></footer></section>';
+ if(view==='room'){renderRoom();const r=root.querySelector('#room');scene=new PanoramaScene(r,EXHIBITS,lang,motion);r._pScene=scene}
+ else renderTiles();
+}
+function updateMotion(){
+ const b=document.querySelector('#motionToggle');b.textContent=motion?'Ⅱ':'▶';
+ b.setAttribute('aria-pressed',String(motion));b.setAttribute('aria-label',motion?tr('光のアニメーションを停止','Pause ambient animation'):tr('光のアニメーションを再開','Resume ambient animation'));
 }
 function renderTiles(){
- const q=query.trim().toLowerCase();
- const entries=EXHIBITS.filter(c=>(filter==='all'||filter===c.group||filter===c.sector)&&(!q||[c.title,c.question,c.normal,c.emergency,c.action,c.period,c.insight,c.note,c.rows].flat().filter(Boolean).join(' ').toLowerCase().includes(q)));
+ const q=query.trim().toLowerCase(),sectorFilter=filter.startsWith('sector:')?ROOM_SECTORS.find(v=>v.id===filter.slice(7)):null;
+ const entries=EXHIBITS.filter(c=>(filter==='all'||filter===c.group||filter===c.sector||sectorFilter?.ids.includes(c.id))&&(!q||[c.title,c.question,c.normal,c.emergency,c.action,c.period,c.insight,c.note,c.rows].flat().filter(Boolean).join(' ').toLowerCase().includes(q)));
  document.querySelector('#resultCount').textContent=tr(entries.length+' 件',entries.length+' exhibits');
  document.querySelector('#tiles').innerHTML=entries.length?['town','info','data',...STAT_SECTORS.map(s=>s.id),'mission','library'].map(g=>{const group=entries.filter(c=>(c.sector??c.group)===g);return group.length?'<section class="collection"><h3>'+esc(labels()[g]??pair(STAT_SECTORS.find(s=>s.id===g).label))+' <small>'+group.length+'</small></h3><div class="grid">'+group.map(card).join('')+'</div></section>':''}).join(''):'<div class="empty">'+tr('一致するカードがありません。別の言葉で検索してください。','No matching cards. Try another search.')+'</div>';
 }
 function renderRoom(direction=0){
- const s=SECTORS[sector],pages=Math.ceil(s.ids.length/6);
- page=Math.max(0,Math.min(page,pages-1));
- const prev=SECTORS[(sector+SECTORS.length-1)%SECTORS.length],next=SECTORS[(sector+1)%SECTORS.length];
- document.querySelector('#sectorAngle').textContent=angle(sector)+' / 360°';
- document.querySelector('#sectorTitle').textContent=pair(s.label);
- document.querySelector('#room').dataset.zone=s.id;
- const side=(v,d)=>'<button data-turn="'+d+'" class="side-monitor"><small>'+tr('隣の展示室','Adjacent gallery')+'</small><b>'+esc(pair(v.label))+'</b><div class="side-panels">'+v.ids.slice(0,4).map(id=>'<span>'+esc(pair(EXHIBITS.find(c=>c.id===id).title))+'</span>').join('')+'</div><strong>'+(d<0?'‹':'›')+'</strong></button>';
- document.querySelector('#leftWall').innerHTML=side(prev,-1);
- document.querySelector('#rightWall').innerHTML=side(next,1);
- const monitors=document.querySelector('#monitors');
- monitors.innerHTML=s.ids.slice(page*6,page*6+6).map(id=>card(EXHIBITS.find(c=>c.id===id))).join('');
- monitors.dataset.count=String(Math.min(6,s.ids.length-page*6));
- monitors.classList.remove('turn-left','turn-right');
- if(direction){void monitors.offsetWidth;monitors.classList.add(direction<0?'turn-left':'turn-right')}
- document.querySelector('#compass').innerHTML=SECTORS.map((v,i)=>'<button data-zone="'+v.id+'" data-sector="'+i+'" aria-pressed="'+(i===sector)+'"><span>'+angle(i)+'</span>'+esc(pair(v.label))+'</button>').join('');
- document.querySelector('#roomPage').innerHTML=pages>1?'<button data-page="-1" '+(page===0?'disabled':'')+' aria-label="'+tr('前の展示','Previous exhibits')+'">‹</button><span>'+(page+1)+' / '+pages+'</span><button data-page="1" '+(page===pages-1?'disabled':'')+' aria-label="'+tr('次の展示','Next exhibits')+'">›</button>':'<span>'+s.ids.length+' '+tr('展示','exhibits')+'</span>';
+ const room=root.querySelector('#room');renderPanorama(room,{sector,page,exhibits:EXHIBITS,lang,direction});
 }
-function rotate(step){sector=(sector+step+SECTORS.length)%SECTORS.length;page=0;renderRoom(step)}
+function rotate(step){sector=(sector+step+ROOM_SECTORS.length)%ROOM_SECTORS.length;page=0;renderRoom(step)}
+function browse(f='all',focus=true){view='list';filter=f;query='';shell();if(focus)root.querySelector('#search').focus()}
 function gameDetail(c){
  if(c.catalog){let rows=CATALOGS[c.catalog];return '<p>'+tr('ゲーム内の架空の学習資料。実際の参加者の個人情報や、開催中の回答・進捗は含まれません。','Fictional exercise data. No participant details, live progress or solutions are shown.')+'</p><div class="catalog-list">'+rows.map(r=>'<div>'+ (Array.isArray(r)?'<b>'+esc(r[0])+'</b><span>'+esc(r.slice(1).join(' · '))+'</span>':esc(r))+'</div>').join('')+'</div>'}
  if(c.mission)return photo(c.photo,true)+'<div class="action-note"><h3>'+tr('このミッションで学ぶこと','Learning goal')+'</h3><p>'+esc(pair(c.question))+'</p></div><p>'+esc(pair(c.detail))+'</p>';
@@ -97,12 +96,24 @@ function show(id,trigger){
  dialog.showModal();body.scrollTop=0;
  if(c.chartType==='line'){paintLine(c,lang,body);resizeObserver?.disconnect();resizeObserver=new ResizeObserver(()=>{const selected=body.querySelector('[data-point][aria-pressed=true]');paintLine(c,lang,body,selected?Number(selected.dataset.point):-1)});resizeObserver.observe(body.querySelector('.atlas-line'));}document.querySelector('#closeDetail').focus();
 }
-root.addEventListener('click',e=>{const mode=e.target.closest('[data-view]'),turn=e.target.closest('[data-turn]'),jump=e.target.closest('[data-sector]'),pg=e.target.closest('[data-page]'),f=e.target.closest('[data-filter]'),c=e.target.closest('[data-card]');if(e.target.closest('[data-stat-gallery]')){view='list';filter='data';query='';shell();root.querySelector('[data-filter=data]').focus()}else if(mode){view=mode.dataset.view;shell();root.querySelector('[data-view="'+view+'"]').focus()}else if(turn){rotate(Number(turn.dataset.turn));root.querySelector('.room-navigation [data-turn="'+turn.dataset.turn+'"]').focus()}else if(jump){const n=Number(jump.dataset.sector),step=n-sector;sector=n;page=0;renderRoom(step);root.querySelector('[data-sector="'+sector+'"]').focus()}else if(pg){page+=Number(pg.dataset.page);renderRoom()}else if(f){filter=f.dataset.filter;root.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===filter)));renderTiles()}else if(c)show(c.dataset.card,c)});
+root.addEventListener('click',e=>{
+ const turn=e.target.closest('[data-turn]'),jump=e.target.closest('[data-sector]'),f=e.target.closest('[data-filter]'),c=e.target.closest('[data-card]'),sectorList=e.target.closest('[data-sector-list]');
+ if(e.target.closest('[data-stat-gallery]'))browse('data');
+ else if(e.target.closest('[data-browse-all]'))browse();
+ else if(sectorList)browse('sector:'+sectorList.dataset.sectorList);
+ else if(turn){rotate(Number(turn.dataset.turn));root.querySelector('.p-nav-floor [data-turn="'+turn.dataset.turn+'"]')?.focus()}
+ else if(jump){const n=Number(jump.dataset.sector);if(n===sector)return;let step=n-sector;if(step>5)step-=10;if(step< -5)step+=10;sector=n;page=0;renderRoom(step);root.querySelector('#compass [data-sector="'+sector+'"]')?.focus()}
+ else if(f){filter=f.dataset.filter;root.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===filter)));renderTiles()}
+ else if(c)show(c.dataset.card,c)
+});
 document.addEventListener('keydown',e=>{if(view!=='room'||dialog.open||e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,textarea,select'))return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();rotate(e.key==='ArrowLeft'?-1:1)}});
-let touchStart=null;
-root.addEventListener('touchstart',e=>{if(view==='room'&&e.target.closest('#roomSpace')&&e.touches.length===1)touchStart=[e.touches[0].clientX,e.touches[0].clientY]},{passive:true});
-root.addEventListener('touchend',e=>{if(!touchStart)return;const x=e.changedTouches[0].clientX-touchStart[0],y=e.changedTouches[0].clientY-touchStart[1];touchStart=null;if(Math.abs(x)>60&&Math.abs(x)>Math.abs(y)*1.4)rotate(x<0?1:-1)},{passive:true});
-root.addEventListener('touchcancel',()=>{touchStart=null});
+let pointerStart=null,swipeTime=0;
+root.addEventListener('pointerdown',e=>{if(view==='room'&&e.target.closest('#roomSpace')&&e.isPrimary&&e.button===0)pointerStart=[e.clientX,e.clientY]},{passive:true});
+root.addEventListener('pointerup',e=>{if(!pointerStart)return;const x=e.clientX-pointerStart[0],y=e.clientY-pointerStart[1];pointerStart=null;if(Math.abs(x)>60&&Math.abs(x)>Math.abs(y)*1.4){swipeTime=Date.now();rotate(x<0?1:-1)}},{passive:true});
+root.addEventListener('pointercancel',()=>{pointerStart=null});
+root.addEventListener('click',e=>{if(Date.now()-swipeTime<300){e.preventDefault();e.stopImmediatePropagation()}},true);
+document.querySelector('#browseToggle').addEventListener('click',()=>{if(view==='room')browse();else{view='room';shell()}});
+document.querySelector('#motionToggle').addEventListener('click',()=>{motion=!motion;updateMotion();scene?.setMotion(motion)});
 dialog.addEventListener('click',e=>{const b=e.target.closest('[data-mini]'),n=e.target.closest('[data-mini-next]');if(!activeExhibit)return;const point=e.target.closest('[data-point]'),answer=e.target.closest('[data-data-answer]');if(point){statSelect(activeExhibit,lang,body,Number(point.dataset.point));return}if(answer){checkStatQuiz(activeExhibit,lang,body,Number(answer.dataset.dataAnswer));return}if(n){miniAttempt++;dialog.querySelector('.mini-quiz').outerHTML=miniQuiz(activeExhibit);dialog.querySelector('[data-mini]').focus();return}if(!b||b.disabled)return;const q=relatedQuestion(activeExhibit,miniAttempt,lang),v=localizeQuestion(q,lang),ok=Number(b.dataset.mini)===q.correct;dialog.querySelectorAll('[data-mini]').forEach(x=>{x.disabled=true;x.classList.toggle('right',Number(x.dataset.mini)===q.correct);x.classList.toggle('wrong',x===b&&!ok)});dialog.querySelector('#miniFeedback').innerHTML='<h4 class="'+(ok?'correct':'learn')+'">'+(ok?tr('✓ 正解！','✓ Correct!'):tr('正解を確認しよう','Review the answer'))+'</h4><p>'+esc(plain(v.explanation))+'</p><button data-mini-next>'+tr('もう1問','Try another question')+' →</button>'});
 root.addEventListener('input',e=>{if(e.target.id==='search'){query=e.target.value;renderTiles()}});
 document.querySelector('#langToggle').addEventListener('click',()=>{lang=lang==='ja'?'en':'ja';try{localStorage.setItem('bq-atlas-lang',lang)}catch{}shell()});
