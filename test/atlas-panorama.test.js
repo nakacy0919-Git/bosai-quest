@@ -4,9 +4,9 @@ import {ROOM_SECTORS,geometry,planeMatrix,chartData,angleText,PANORAMA_STOPS} fr
 import {STAT_EXHIBITS} from '../public/atlas-statistics.js';
 import {GALLERY} from '../public/atlas-data.js';
 import {JAPAN_RINGS} from '../public/atlas-japan.js';
-test('panorama retains all ten directions and 62 exhibit ids, including wrap-around',()=>{
+test('panorama retains all ten directions and 106 exhibit ids, including wrap-around',()=>{
  assert.equal(ROOM_SECTORS.length,10);
- assert.equal(new Set(ROOM_SECTORS.flatMap(s=>s.ids)).size,62);
+ assert.equal(new Set(ROOM_SECTORS.flatMap(s=>s.ids)).size,106);
  assert.equal(ROOM_SECTORS[2].id,'data');
  assert.equal(angleText(0),'000°');assert.equal(angleText(9),'324°');
 });
@@ -32,4 +32,11 @@ test('live graphics derive actual statistical records, not mock numbers',()=>{
  assert.equal(chartData(STAT_EXHIBITS.find(c=>c.id==='eq-felt'),'ja').rows.at(-1)[1],4456);
  assert.equal(chartData(GALLERY.find(c=>c.id==='trend'),'en').rows.at(-1)[1],4281026);
  assert(JAPAN_RINGS.length>20);assert(JAPAN_RINGS.every(r=>r.length>=4&&r.every(([x,y])=>x>=122&&x<=147&&y>=24&&y<=46)));
+});
+import {records} from '../public/atlas-archive.js';
+test('archive preserves both collections and all reference links use HTTPS',()=>{
+ assert.equal(records.length,55);
+ assert.equal(new Set(records.map(c=>c.topic)).size,19);
+ assert.deepEqual(ROOM_SECTORS[9].ids,records.map(c=>c.id));
+ for(const m of JSON.stringify(records).matchAll(/"出典URL":"([^"]+)"/g))assert.equal(new URL(m[1]).protocol,'https:');
 });
