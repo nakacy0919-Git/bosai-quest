@@ -1,3 +1,4 @@
+import {STAT_SECTORS} from './atlas-statistics.js?v=20261229observatory';
 // Read-only learning exhibits. No player identities, room state or answer keys.
 import {BANK,TOPICS,plain,hasTranslation} from './quiz-bank.js?v=20261229atlas';
 import {SHELTER_STAGES,RESIDENTS,PICTOS,STOCK} from './shelter.js';
@@ -32,7 +33,8 @@ export const SECTORS=[
  {id:'data',label:bi('統計データ','Data observatory'),ids:['trend','nationality','prefecture','downloads','languages']},
  {id:'info',label:bi('多言語・情報','Alerts & inclusion'),ids:['tips','language','171']},
  {id:'mission',label:bi('72時間ミッション','72-hour missions'),ids:MISSION_EXHIBITS.map(c=>c.id)},
- {id:'library',label:bi('知識ライブラリー','Knowledge library'),ids:LIBRARY_EXHIBITS.map(c=>c.id)}
+ {id:'library',label:bi('知識ライブラリー','Knowledge library'),ids:LIBRARY_EXHIBITS.map(c=>c.id)},
+ ...STAT_SECTORS
 ];
 export function relatedQuestion(c, offset=0, language='ja'){
  const topic=c.topic??(c.group==='town'?'town':'global');
