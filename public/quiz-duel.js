@@ -1,4 +1,4 @@
-import {byId,deckFor,pool} from './quiz-bank.js?v=20261226learning';
+import {byId,deckFor,pool} from './quiz-bank.js?v=20261229atlas';
 /** Two independent seats, same question set with different starting positions.
  * No server, shared clock, no speed bonus; duplicate and stale taps are ignored.
  */

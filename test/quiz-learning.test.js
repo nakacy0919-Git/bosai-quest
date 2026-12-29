@@ -6,9 +6,9 @@ import {makePractice,practiceQuestion,practiceAction} from '../public/quiz-pract
 import {makeDuel,duelAction,duelQuestion,duelReview} from '../public/quiz-duel.js';
 import {makeQuiz,quizSettings} from '../public/quiz-engine.js';
 const topics=TOPICS.map(t=>t.id);
-test('five-language set contains 36 complete questions covering every topic and level',()=>{
- assert.equal(MULTILINGUAL_COUNT,36);assert.equal(topics.length,9);assert.equal(LANGUAGES.length,5);
- for(const l of LANGUAGES){const p=pool('mixed',topics,l.id);assert.equal(p.length,l.id==='ja'?156:36);for(const t of topics)assert(p.some(q=>q.topic===t));}
+test('five-language set contains 56 complete questions covering every topic and level',()=>{
+ assert.equal(MULTILINGUAL_COUNT,56);assert.equal(topics.length,11);assert.equal(LANGUAGES.length,5);
+ for(const l of LANGUAGES){const p=pool('mixed',topics,l.id);assert.equal(p.length,l.id==='ja'?176:56);for(const t of topics)assert(p.some(q=>q.topic===t));}
  for(const q of BANK.filter(q=>hasTranslation(q.id)))for(const l of LANGUAGES.filter(l=>l.id!=='ja')){
   const localized=localizeQuestion(q,l.id);assert.notEqual(localized.prompt,q.prompt);assert.equal(localized.choices.length,4);assert.equal(new Set(localized.choices).size,4);assert(localized.explanation);assert(!localized.untranslated);
   const order=[2,0,3,1],scrambled={...q,choices:order.map(i=>q.choices[i]),correct:order.indexOf(q.correct)};
@@ -37,5 +37,5 @@ test('both duel players keep independent review progress without changing compet
  const q=practiceQuestion(practice[0]);assert(practiceAction(practice[0],{type:'answer',cursor:0,id:q.id,choice:q.correct}));assert.equal(practice[1].answers.length,0);assert.deepEqual(d.players.map(x=>x.correct),before);
 });
 test('multilingual room settings filter question bank on server and in tablet mode',()=>{
- const s={level:'mixed',topics,count:36,duration:0,language:'multi'};assert.equal(quizSettings(s).language,'multi');assert.throws(()=>quizSettings({...s,count:37}));assert.throws(()=>quizSettings({...s,language:'bad'}));assert(makeQuiz('12345678','h',s).deck.every(e=>hasTranslation(e.id)));assert(makeDuel(s).players.every(p=>p.deck.every(e=>hasTranslation(e.id))));
+ const s={level:'mixed',topics,count:56,duration:0,language:'multi'};assert.equal(quizSettings(s).language,'multi');assert.throws(()=>quizSettings({...s,count:57}));assert.throws(()=>quizSettings({...s,language:'bad'}));assert(makeQuiz('12345678','h',s).deck.every(e=>hasTranslation(e.id)));assert(makeDuel(s).players.every(p=>p.deck.every(e=>hasTranslation(e.id))));
 });

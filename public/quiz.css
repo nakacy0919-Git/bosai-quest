@@ -170,3 +170,8 @@
 .practice-pane .duel-hud{grid-template-columns:minmax(0,1fr) auto auto}
 .duel-clock{white-space:nowrap}.duel-identity{min-width:0}
 .language-hint{font-size:13px;color:#d6e8e2;margin:6px 0 14px;line-height:1.6}
+
+/* Discovery → Atlas, without adding another quiz mode */
+.atlas-entry{display:flex;align-items:center;gap:16px;margin-top:16px;padding:16px 20px;border:1px solid #8bdcc180;border-radius:15px;background:linear-gradient(110deg,#123e34ed,#244d3dd9);text-decoration:none;color:#fff;box-shadow:0 5px 18px #081e1730}
+.atlas-entry>span:nth-child(2){flex:1}.atlas-entry-icon{font-size:34px;color:#ffde99}.atlas-entry small{display:block;font-size:11px;letter-spacing:.13em;font-weight:800;color:#86e1c1}.atlas-entry strong{display:block;font-size:clamp(18px,2.4vw,25px)}.atlas-entry p{margin:2px 0;font-size:14px;color:#dfede5}.atlas-entry>b{font-size:23px;color:#ffe19a}.atlas-entry:hover{background:#285b48}.atlas-entry:focus-visible{outline:3px solid #ffe19a;outline-offset:3px}
+@media(max-width:600px){.atlas-entry{padding:12px;gap:9px}.atlas-entry p{font-size:12px}.atlas-entry-icon{font-size:25px}}

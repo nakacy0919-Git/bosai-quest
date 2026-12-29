@@ -1,4 +1,4 @@
-import {BANK,byId,TOPICS,deckFor,pool,LANGUAGES} from './quiz-bank.js?v=20261226learning';
+import {BANK,byId,TOPICS,deckFor,pool,LANGUAGES} from './quiz-bank.js?v=20261229atlas';
 export const LEVEL_IDS=['basic','advanced','mixed'];
 export const MAX_PLAYERS=40;
 export function quizSettings(input={}){

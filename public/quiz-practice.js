@@ -1,4 +1,4 @@
-import {BANK,byId,shuffled,hasTranslation} from './quiz-bank.js?v=20261226learning';
+import {BANK,byId,shuffled,hasTranslation} from './quiz-bank.js?v=20261229atlas';
 // Personal practice: repeat each missed question, then a different question on its topic.
 // Review never adds to competition points. No timer, no server writes.
 export function makePractice(items,language='ja',random=Math.random,exclude=[]){
