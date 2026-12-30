@@ -1,3 +1,5 @@
+import {AtlasDataLab} from './atlas-data-lab.js?v=interactive1';
+import {initialLabState} from './atlas-lab-model.js?v=interactive1';
 import {records} from './atlas-archive.js';
 import {VOL4_EXHIBITS,vol4Preview,vol4Detail} from './atlas-vol4.js?v=lab4-release';
 import {AtlasReader} from './atlas-reader.js?v=lab4-release';
@@ -14,7 +16,9 @@ const angle=i=>String(Math.round(i*360/SECTORS.length)).padStart(3,'0')+'°';
 let resizeObserver=null;
 const root=document.querySelector('#atlas'),dialog=document.querySelector('#atlasDetail'),body=document.querySelector('#detailBody');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const initialGroup=new URLSearchParams(location.search).get('group');
+const params=new URLSearchParams(location.search);
+const initialGroup=params.get('group');
+let screen=initialGroup||params.get('view')==='room'?'room':'lab',lab=null;const labState=initialLabState();
 let sector=Math.max(0,ROOM_SECTORS.findIndex(s=>s.id===(initialGroup==='info'?'info':initialGroup==='town'?'town':'data'))),page=0,view='room',lang='ja',filter='all',query='',opener=null,activeExhibit=null,miniAttempt=0,scene=null,motion=true;
 try{lang=localStorage.getItem('bq-atlas-lang')==='en'?'en':'ja'}catch{}
 const tr=(ja,en)=>lang==='ja'?ja:en;
@@ -43,22 +47,26 @@ function card(c){
  if(c.item)return '<button class="tile document" data-card="'+c.id+'"><span>'+esc(c.topic)+'　·　'+esc(c.item.発生日||'2026.12 編集')+'</span><strong>'+esc(pair(c.title))+'</strong><small>'+esc(c.item.規模||c.item.分類||tr('参考資料・原典未照合','Reference · unverified'))+'</small></button>';
  return '<button class="tile" '+(c.sector?'data-zone="'+c.sector+'" ':'')+'type="button" data-card="'+esc(c.id)+'" aria-label="'+esc(pair(c.title)+' – '+tr('詳しく見る','Explore'))+'">'+ (c.chart?preview(c):c.quizCount?'<div class="catalog-preview"><span>'+esc(c.icon)+'</span><strong>'+c.quizCount+'</strong><small>'+tr(c.group==='library'?'収録問題':'収録項目',c.group==='library'?'questions':'items')+'</small></div>':photo(c.photo))+'<div class="tile-copy"><span class="category">'+esc(sectorLabel(c))+'</span><h3>'+esc(pair(c.title))+'</h3><p>'+esc(pair(c.question))+'</p><span class="tile-more">'+tr('詳しく見る','Explore')+' <b aria-hidden="true"></b></span></div></button>'}
 function shell(){
- scene?.destroy();scene=null;cancelRotation();
+ scene?.destroy();scene=null;lab?.destroy();lab=null;cancelRotation();
  document.documentElement.lang=lang;
  document.title=tr('BOSAI ATLAS | 防災データラボ','BOSAI ATLAS | Disaster Data Lab');
- document.body.classList.toggle('atlas-room-mode',true);
+ document.body.classList.toggle('atlas-room-mode',screen==='room');
+ document.body.classList.toggle('atlas-interactive-mode',screen==='lab');
  document.body.classList.toggle('atlas-list-mode',false);
  document.querySelector('.brand span').textContent=tr('防災データラボ','Disaster Data Lab');
 
  document.querySelector('#langToggle').textContent=tr('EN','日本語');
  document.querySelector('#homeLink').textContent=tr('⌂ ホーム','⌂ Home');
- document.querySelector('#browseToggle').textContent=view==='room'?tr('⌕ 検索','⌕ Search'):tr('◉ 360° 展示','◉ 360° room');
+ document.querySelector('#browseToggle').textContent=tr('⌕ 検索','⌕ Search');
+ document.querySelector('#labToggle').textContent=screen==='lab'?tr('◉ 360° 展示','◉ 360° room'):tr('▥ データ実験室','▥ Data lab');
  document.querySelector('#closeDetail').setAttribute('aria-label',tr('閉じる','Close'));
  updateMotion();
  root.innerHTML='<section id="room" class="p-observatory"  aria-label="'+tr('360度防災データ展示室','360-degree disaster data observatory')+'"><div id="roomSpace"><canvas class="p-room-canvas" aria-hidden="true"></canvas><div class="p-panels"></div></div><div class="p-nav-floor"><button class="p-turn" data-turn="-1" aria-label="'+tr('左へ回転','Turn left')+'">‹</button><div class="p-compass" id="compass" aria-label="'+tr('展示室を選ぶ','Select gallery')+'"></div><button class="p-turn" data-turn="1" aria-label="'+tr('右へ回転','Turn right')+'">›</button><div class="p-angle"></div><div class="p-sector-current" aria-live="polite"></div></div><div class="p-mobile-sector"></div><div class="p-mobile-list"></div><div class="p-room-instructions">'+tr('← → キー・スワイプで360°回転','Arrow keys or swipe to rotate')+'</div><div class="p-room-help"></div></section><dialog id="gallery" class="gallery" aria-labelledby="listTitle"><button class="close" data-close-list aria-label="'+tr('閉じる','Close')+'">×</button><div class="gallery-head"><div><h2 id="listTitle">'+tr('全展示・検索','All exhibits')+'</h2><p>'+tr('画像・統計・災害資料から探す。','Browse imagery, statistics and disaster records.')+'</p></div><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="'+tr('災害名・地域・設備を検索','Search topics')+'" aria-label="'+tr('ギャラリーを検索','Search gallery')+'" value="'+esc(query)+'"></label></div><div class="filters" aria-label="'+tr('カテゴリー','Categories')+'">'+Object.entries({all:labels().all,archive:labels().archive,data:labels().data,vol4:'Vol.4',...Object.fromEntries(ROOM_SECTORS.filter(v=>v.id!=="library").map(v=>['sector:'+v.id,pair(v.label)]))}).map(([key,label])=>'<button data-filter="'+key+'" aria-pressed="'+(filter===key)+'">'+esc(label)+'</button>').join('')+'</div><div class="results-heading"><span id="resultCount" aria-live="polite"></span><span>'+tr('画像は学習用イメージ','Illustrative learning images')+'</span></div><div id="tiles"></div><footer><p>'+tr('既存統計の確認日：2026年12月29日。公表資料の基準日時点の値であり、リアルタイム値ではありません。追加提供資料は原典未照合。','Sources checked Dec. 29, 2026. Published snapshots, not live data. Supplied references have not been independently verified.')+'</p><p>'+tr('実際の災害時は自治体等の最新情報に従ってください。','In an emergency, follow current official guidance.')+'</p></footer></dialog>';
- {renderRoom();const r=root.querySelector('#room');scene=new PanoramaScene(r,EXHIBITS,lang,motion);r._pScene=scene}
+ if(screen==='room'){renderRoom();const r=root.querySelector('#room');scene=new PanoramaScene(r,EXHIBITS,lang,motion);r._pScene=scene}
+ else{root.querySelector('#room').hidden=true;const area=document.createElement('section');area.id='atlasLab';root.prepend(area);lab=new AtlasDataLab(area,labState,lang,{motion,onRoom:id=>{const index=ROOM_SECTORS.findIndex(s=>s.id===id);if(index>=0)sector=index;switchScreen('room')},onBrowse:()=>browse()})}
  if(view==='list')renderTiles();
 }
+function switchScreen(next){screen=next;view='room';shell();window.scrollTo(0,0)}
 function updateMotion(){
  const b=document.querySelector('#motionToggle');b.textContent=motion?'Ⅱ':'▶';
  b.setAttribute('aria-pressed',String(motion));b.setAttribute('aria-label',motion?tr('光のアニメーションを停止','Pause ambient animation'):tr('光のアニメーションを再開','Resume ambient animation'));
@@ -154,14 +162,15 @@ root.addEventListener('click',e=>{
  else if(f){galleryPage=0;filter=f.dataset.filter;root.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===filter)));renderTiles()}
  else if(c)show(c.dataset.card,c)
 });
-document.addEventListener('keydown',e=>{if(view!=='room'||dialog.open||e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,textarea,select'))return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();rotate(e.key==='ArrowLeft'?-1:1)}});
+document.addEventListener('keydown',e=>{if(screen!=='room'||view!=='room'||dialog.open||e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,textarea,select'))return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();rotate(e.key==='ArrowLeft'?-1:1)}});
 let pointerStart=null,swipeTime=0;
 root.addEventListener('pointerdown',e=>{if(view==='room'&&e.target.closest('#roomSpace')&&e.isPrimary&&e.button===0)pointerStart=[e.clientX,e.clientY]},{passive:true});
 root.addEventListener('pointerup',e=>{if(!pointerStart)return;const x=e.clientX-pointerStart[0],y=e.clientY-pointerStart[1];pointerStart=null;if(Math.abs(x)>60&&Math.abs(x)>Math.abs(y)*1.4){swipeTime=Date.now();rotate(x<0?1:-1)}},{passive:true});
 root.addEventListener('pointercancel',()=>{pointerStart=null});
 root.addEventListener('click',e=>{if(Date.now()-swipeTime<300){e.preventDefault();e.stopImmediatePropagation()}},true);
-document.querySelector('#browseToggle').addEventListener('click',()=>{if(view==='room')browse();else{view='room';shell()}});
-document.querySelector('#motionToggle').addEventListener('click',()=>{motion=!motion;updateMotion();scene?.setMotion(motion);if(!motion&&rotationTarget!==null){const n=rotationTarget;cancelRotation();sector=n;renderRoom()}});
+document.querySelector('#browseToggle').addEventListener('click',()=>{if(view==='room')browse();else root.querySelector('#gallery')?.close()});
+document.querySelector('#labToggle').addEventListener('click',()=>switchScreen(screen==='lab'?'room':'lab'));
+document.querySelector('#motionToggle').addEventListener('click',()=>{motion=!motion;updateMotion();scene?.setMotion(motion);lab?.setMotion(motion);if(!motion&&rotationTarget!==null){const n=rotationTarget;cancelRotation();sector=n;renderRoom()}});
 dialog.addEventListener('click',e=>{const point=e.target.closest('[data-point]');if(point&&activeExhibit)statSelect(activeExhibit,lang,body,Number(point.dataset.point))});
 root.addEventListener('input',e=>{if(e.target.id==='search'){query=e.target.value;galleryPage=0;renderTiles()}});
 document.querySelector('#langToggle').addEventListener('click',()=>{lang=lang==='ja'?'en':'ja';try{localStorage.setItem('bq-atlas-lang',lang)}catch{}shell()});
