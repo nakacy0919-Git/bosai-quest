@@ -4,11 +4,13 @@ import {ROOM_SECTORS,geometry,planeMatrix,chartData,angleText,PANORAMA_STOPS} fr
 import {STAT_EXHIBITS} from '../public/atlas-statistics.js';
 import {GALLERY} from '../public/atlas-data.js';
 import {JAPAN_RINGS} from '../public/atlas-japan.js';
-test('panorama retains nine directions and 114 exhibit ids, including wrap-around',()=>{
- assert.equal(ROOM_SECTORS.length,9);
- assert.equal(new Set(ROOM_SECTORS.flatMap(s=>s.ids)).size,114);
+test('panorama preserves the original nine rooms and adds a tenth mitigation room',()=>{
+ assert.equal(ROOM_SECTORS.length,10);
+ assert.equal(new Set(ROOM_SECTORS.slice(0,9).flatMap(s=>s.ids)).size,114);
+ assert.equal(ROOM_SECTORS[9].id,'mitigation');
+ assert.equal(new Set(ROOM_SECTORS.flatMap(s=>s.ids)).size,150);
  assert.equal(ROOM_SECTORS[2].id,'data');
- assert.equal(angleText(0),'000°');assert.equal(angleText(8),'320°');
+ assert.equal(angleText(0),'000°');assert.equal(angleText(8),'288°');assert.equal(angleText(9),'324°');
 });
 test('perspective projection preserves joined wall edges and actual depth from both sides',()=>{
  for(const [w,h] of [[1680,945],[1024,768],[390,844],[1366,768]]){

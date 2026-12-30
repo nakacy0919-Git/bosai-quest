@@ -1,3 +1,5 @@
+import {MITIGATION_EXHIBITS} from './atlas-mitigation.js?v=mitigation1';
+import {mitigationRoom} from './atlas-mitigation-view.js?v=mitigation1';
 import {records} from './atlas-archive.js';
 import {VOL4_EXHIBITS} from './atlas-vol4.js?v=lab4-release';
 // A procedural cylindrical observatory: no raster backdrop or rendered screenshot.
@@ -7,16 +9,16 @@ import {SECTORS,GAME_COUNTS} from './atlas-room.js?v=20261229observatory';
 import {STAT_EXHIBITS} from './atlas-statistics.js?v=20261229observatory';
 import {GALLERY,ATLAS_STATS,REGION_ROWS} from './atlas-data.js?v=20261229atlas';
 
-const order=['hazards','weather-data','data','prepare-data','shelter-data','info','parks','town','library'];
-export const ROOM_SECTORS=order.map(id=>{const s=SECTORS.find(s=>s.id===id);return id==='library'?{...s,label:['災害資料集','Archive'],ids:records.map(r=>r.id)}:{...s,ids:[...s.ids,...VOL4_EXHIBITS.filter(v=>v.sector===id).map(v=>v.id)]}});
+const order=['hazards','weather-data','data','prepare-data','shelter-data','info','parks','town','library','mitigation'];
+export const ROOM_SECTORS=order.map(id=>{if(id==='mitigation')return {id,label:['減災の取り組み','Risk reduction'],ids:MITIGATION_EXHIBITS.map(c=>c.id)};const s=SECTORS.find(s=>s.id===id);return id==='library'?{...s,label:['災害資料集','Archive'],ids:records.map(r=>r.id)}:{...s,ids:[...s.ids,...VOL4_EXHIBITS.filter(v=>v.sector===id).map(v=>v.id)]}});
 const byId=new Map([...STAT_EXHIBITS,...GALLERY].map(c=>[c.id,c]));
 const shortLabels={
  hazards:['地震・火災','Quake & fire'], 'weather-data':['気象・水害','Weather'], data:['統計データ','Data atlas'],
- 'prepare-data':['家庭の備え','Preparedness'],'shelter-data':['学校・避難所','Shelters'],info:['多文化共生','Inclusion'],parks:['防災公園','Parks'],town:['まちの防災','Resilient town'],mission:['72時間ミッション','72h missions'],library:['災害資料集','Archive']
+ 'prepare-data':['家庭の備え','Preparedness'],'shelter-data':['学校・避難所','Shelters'],info:['多文化共生','Inclusion'],parks:['防災公園','Parks'],town:['まちの防災','Resilient town'],mission:['72時間ミッション','72h missions'],library:['災害資料集','Archive'],mitigation:['減災の取り組み','Risk reduction']
 };
 const symbols={hazards:'⌁','weather-data':'☂',data:'▥','prepare-data':'⌂','shelter-data':'▦',info:'◎',parks:'◇',town:'▤',mission:'✚',library:'▧'};
 const descriptors={
- hazards:['地震・火災の発生動向','Earthquake & fire trends'],'weather-data':['大雨・水害・暑さの変化','Rain, floods & heat'],data:['日本の災害と備えを知る','Disaster data across Japan'],'prepare-data':['家庭でできる防災対策','Preparing at home'],'shelter-data':['学校・地域の防災力','School & community readiness'],info:['外国人とともに備える','Prepare across languages'],parks:['身近な公園の防災機能','Disaster-ready parks'],town:['日常に隠れた防災設備','Infrastructure for emergencies'],mission:['協力して72時間を乗り越える','Cooperate through 72 hours'],library:['災害資料集','Archive']
+ hazards:['地震・火災の発生動向','Earthquake & fire trends'],'weather-data':['大雨・水害・暑さの変化','Rain, floods & heat'],data:['日本の災害と備えを知る','Disaster data across Japan'],'prepare-data':['家庭でできる防災対策','Preparing at home'],'shelter-data':['学校・地域の防災力','School & community readiness'],info:['外国人とともに備える','Prepare across languages'],parks:['身近な公園の防災機能','Disaster-ready parks'],town:['日常に隠れた防災設備','Infrastructure for emergencies'],mission:['協力して72時間を乗り越える','Cooperate through 72 hours'],library:['災害資料集','Archive'],mitigation:['写真と映像で学ぶ減災','Risk reduction in photos & videos']
 };
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P=(c,lang)=>c?.[lang==='ja'?0:1]??'';
@@ -69,6 +71,7 @@ function iconArt(type,lang){
 }
 function sideVisualMarkup(s,exhibits,lang){
  const c=get(sideVisual[s.id],exhibits);
+ if(s.id==='mitigation')return '<button class="p-side-visual p-photo-visual" data-card="mit-shaft-photo"><small>'+t(lang,'実物写真・出典を見る','Photograph · credit')+'</small></button>';
  if(c&&chartData(c,lang)&&['hazards','weather-data','data'].includes(s.id))return '<button class="p-side-visual" data-sector-list="'+s.id+'" aria-label="'+esc(label(s,lang))+'">'+graph(c,lang,'p-side-chart')+'</button>';
  return '<button class="p-side-visual p-photo-visual" data-sector-list="'+s.id+'" aria-label="'+esc(label(s,lang))+'"><small>'+t(lang,'学習用イメージ','Illustration')+'</small></button>';
 }
@@ -77,6 +80,7 @@ function sidePanel(s,i,exhibits,lang){
  return '<div class="p-side-inner"><button class="p-side-title" data-sector="'+i+'" aria-label="'+esc(label(s,lang)+' '+t(lang,'へ移動','Go to'))+'"><span aria-hidden="true">'+sectorIcon(i)+'</span><b>'+esc(label(s,lang))+'</b></button><p>'+esc(P(descriptors[s.id],lang))+'</p>'+sideVisualMarkup(s,exhibits,lang)+'<div class="p-side-links">'+items.map(c=>'<button data-card="'+esc(c.id)+'">'+esc(P(c.title,lang))+'</button>').join('')+'</div><button class="p-side-all" data-sector-list="'+s.id+'">'+t(lang,'展示室へ','Explore gallery')+' </button></div>';
 }
 function hub(s,exhibits,lang,page,counts){
+ if(s.id==='mitigation')return mitigationRoom(exhibits,lang);
  const isData=s.id==='data',isHaz=s.id==='hazards';
  const stats=s.ids.map(id=>get(id,exhibits)).filter(c=>c?.chart);
  const entries=(s.id==='library'?[0,13,30,34,44,48].map(i=>records[i].id):s.ids).map(id=>get(id,exhibits)).filter(Boolean);
@@ -123,7 +127,7 @@ export function renderPanorama(room,{sector,page,exhibits,lang,direction=0}){
  if(rail.scrollWidth>rail.clientWidth)rail.scrollLeft=active.offsetLeft-(rail.clientWidth-active.offsetWidth)/2;
  room.querySelector('.p-sector-current').textContent=label(s,lang);
  room.querySelector('.p-mobile-sector').textContent=label(s,lang);
- room.querySelector('.p-mobile-list').innerHTML=s.ids.map(id=>get(id,exhibits)).filter(Boolean).map(c=>'<button data-card="'+esc(c.id)+'"><b>'+esc(P(c.title,lang))+'</b></button>').join('');
+ room.querySelector('.p-mobile-list').innerHTML=s.id==='mitigation'?mitigationRoom(exhibits,lang):s.ids.map(id=>get(id,exhibits)).filter(Boolean).map(c=>'<button data-card="'+esc(c.id)+'"><b>'+esc(P(c.title,lang))+'</b></button>').join('');
  room.querySelector('.p-room-help').textContent=t(lang,'公表統計・基準日付き｜リアルタイム情報ではありません','Published statistics · dated snapshots, not live data');
  room.classList.toggle('p-overview',s.id==='data');
  room.dataset.lang=lang;
@@ -278,5 +282,5 @@ export class PanoramaScene{
 
 function sectorIcon(i){
  const paths=['M1 12H6L9 3L13 21L16 9L18 12H23','M6 15A5 5 0 0 1 6 5A7 7 0 0 1 19 8A4 4 0 0 1 19 16M8 14L6 20M14 14L12 20M20 14L18 20','M3 3V21H22M7 16V12M13 16V5M19 16V9','M2 11L12 2L22 11M5 9V21H19V9M10 21V14H14V21','M2 9L12 3L22 9L12 15ZM6 12V18Q12 22 18 18V12M22 9V17','M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12M2 12H22M12 2Q3 12 12 22Q21 12 12 2','M12 2L4 12H7L2 18H22L17 12H20ZM12 18V22','M3 21V8H10V21M10 21V3H21V21ZM14 8H17M14 13H17','M9 3H15V9H21V15H15V21H9V15H3V9H9Z','M2 4Q8 3 12 6Q16 3 22 4V19Q16 18 12 21Q8 18 2 19ZM12 6V21'];
- return '<svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[i===8?9:i]+'"/></svg>'
+ return '<svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[i===8?9:i===9?8:i]+'"/></svg>'
 }

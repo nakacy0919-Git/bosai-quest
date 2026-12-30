@@ -47,7 +47,7 @@ export class AtlasReader{
    }
    if(el.matches('details')){const s=document.createElement('section');s.className='sheet';const h=document.createElement('h3');h.textContent=el.querySelector('summary')?.textContent??'';s.append(h,...[...el.children].filter(n=>n.tagName!=='SUMMARY').map(n=>n.cloneNode(true)));return [s]}
    const children=[...el.children],heading=children.find(n=>n.matches('h3,h4'));
-   if(children.length>1&&!el.matches('.field,.big-stat,.data-hero,.photo-frame,.v4-chart,.v4-rank,.number-art,.language-chips,.donut-detail')){
+   if(children.length>1&&!el.matches('.field,.big-stat,.data-hero,.photo-frame,.v4-chart,.v4-rank,.number-art,.language-chips,.donut-detail,.mit-detail,.mit-fact,.mit-watch-links')){
     const contents=children.filter(n=>n!==heading);
     if(contents.length>0)return contents.map(n=>{
      if(!heading)return n.cloneNode(true);
